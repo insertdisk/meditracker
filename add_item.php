@@ -2,13 +2,22 @@
 include('db_connection.php');  // Include the database connection
 
 // Get data from POST request
-$product = $_POST['product'];
-$productId = $_POST['productId'];
-$form = $_POST['form'];
-$expiry = $_POST['expiry'];
-$location = $_POST['location'];
-$quantity = $_POST['quantity'];
-$remarks = $_POST['remarks'];
+$product = $_POST['product'] ?? '';
+$productId = $_POST['productId'] ?? '';
+$form = $_POST['form'] ?? '';
+$expiry = $_POST['expiry'] ?? '';
+$location = $_POST['location'] ?? '';
+$quantity = $_POST['quantity'] ?? '';
+$remarks = $_POST['remarks'] ?? '';
+
+// Reject non-numeric or negative quantities (change > 0 to >= 0 if 0 is allowed)
+if (!is_numeric($quantity) || (float)$quantity < 0) {
+    echo "Error: Quantity cannot be negative.";
+    $conn->close();
+    exit;
+}
+
+$quantity = (int)$quantity;
 
 // First, check if an item with the same product ID already exists
 $check_sql = "SELECT * FROM medicines WHERE unique_id = '$productId'";

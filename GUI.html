@@ -163,7 +163,15 @@
         .inventory-table tr.selected {
             background-color: #d4edff;
         }
-        
+        .inventory-table tr.low-stock,
+.inventory-table tr:nth-child(even).low-stock,
+.inventory-table tr.selected.low-stock {
+    background-color: #fde8e8;
+}
+
+.inventory-table tr.low-stock .quantity-cell {
+    color: var(--delete-color);
+}
         .checkbox {
             width: 18px;
             height: 18px;
@@ -873,7 +881,20 @@
             
             xhr.send(`id=${encodeURIComponent(id)}&product=${encodeURIComponent(product)}&productId=${encodeURIComponent(productId)}&form=${encodeURIComponent(form)}&expiry=${encodeURIComponent(expiry)}&location=${encodeURIComponent(location)}&quantity=${encodeURIComponent(quantity)}&remarks=${encodeURIComponent(remarks)}`);
         }
-        
+        function highlightLowStockRows() {
+    document.querySelectorAll('#inventoryTableBody tr').forEach(row => {
+        const qtyText = row.cells[6] ? row.cells[6].textContent.trim() : '';
+        const qty = parseFloat(qtyText);
+
+        if (!Number.isNaN(qty) && qty < 10) {
+            row.classList.add('low-stock');
+            row.title = 'Low stock: quantity is below 10';
+        } else {
+            row.classList.remove('low-stock');
+            row.removeAttribute('title');
+        }
+    });
+}
         // Function to show delete modal
         function showDeleteModal() {
             const selectedRows = document.querySelectorAll('tr.selected');

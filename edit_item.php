@@ -2,6 +2,14 @@
 include('db_connection.php');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $rawQuantity = $_POST['quantity'] ?? '';
+
+    if (!is_numeric($rawQuantity) || (float)$rawQuantity < 0) {
+        echo "Error: Quantity cannot be negative.";
+        mysqli_close($conn);
+        exit;
+    }
+
     // Sanitize input data to prevent SQL injection
     $id = mysqli_real_escape_string($conn, $_POST['id']);
     $product = mysqli_real_escape_string($conn, $_POST['product']);
@@ -9,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $form = mysqli_real_escape_string($conn, $_POST['form']);
     $expiry = mysqli_real_escape_string($conn, $_POST['expiry']);
     $location = mysqli_real_escape_string($conn, $_POST['location']);
-    $quantity = mysqli_real_escape_string($conn, $_POST['quantity']);
+    $quantity = (int)$rawQuantity;
     $remarks = mysqli_real_escape_string($conn, $_POST['remarks']);
 
     // If id is not provided, try to find the record by unique_id

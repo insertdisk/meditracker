@@ -1,323 +1,563 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meditracker | Login</title>
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
   <style>
     :root {
       --primary-color: #0099cc;
       --secondary-color: #007bff;
       --accent-color: #00b8d4;
       --text-color: #333;
-      --light-bg: #f5f5f5;
       --white: #ffffff;
       --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     }
-    
+
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    
+
+    /* BACKGROUND */
+
     body {
-      background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
-      height: 100vh;
+      background:
+      
+        url("./images/usc.jpg");
+
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      color: var(--text-color);
+      padding: 40px 20px;
     }
-    
-    .login-container {
-      display: flex;
-      width: 900px;
-      height: 500px;
-      background: var(--white);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    
-    .left-panel {
-    flex: 1;
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
-    color: var(--white);
-    padding: 40px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-    
-  .logo {
-    width: 100%;
-    margin-bottom: 25px;
-    display: flex;
-    align-items: center;
-}
 
-.logo img {
-    display: block;
-    width: 220px;
-    max-width: 100%;
-    height: auto;
-    object-fit: contain;
-}
-    
-    .tagline {
-      font-size: 18px;
-      margin-bottom: 30px;
-    }
-    
-    .features {
-      margin-top: 40px;
-    }
-    
-    .feature {
+    /* OUTER WRAPPER */
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 1000px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      margin-bottom: 15px;
     }
-    
-    .feature i {
-      margin-right: 10px;
-      font-size: 20px;
+
+    /* STANDALONE LOGO */
+
+    .brand-header {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 28px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
-    
-    .right-panel {
-      flex: 1;
-      padding: 40px;
+
+    .brand-header img {
+      display: block;
+      width: 600px;
+      max-width: 90%;
+      height: auto;
+      object-fit: contain;
+
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+    }
+
+    .brand-header p {
+      margin-top: 12px;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* MAIN GLASS CARD */
+
+    .login-container {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      width: 100%;
+
+      border-radius: 28px;
+      overflow: hidden;
+
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+
+      backdrop-filter: blur(25px) saturate(180%);
+      -webkit-backdrop-filter: blur(25px) saturate(180%);
+
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+    }
+
+    /* LEFT INFORMATION PANEL */
+
+    .left-panel {
+      flex: 1 1 50%;
+      min-width: 0;
+
+      padding: 45px;
+
       display: flex;
       flex-direction: column;
       justify-content: center;
+
+      color: white;
+
+      background: rgba(0, 119, 190, 0.30);
+
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+
+      border-right: 1px solid rgba(255, 255, 255, 0.4);
     }
-    
+
+    .intro-text {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    /* FEATURES */
+
+    .features {
+      margin-top: 35px;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .feature i {
+      margin-right: 12px;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    /* RIGHT LOGIN PANEL */
+
+    .right-panel {
+      flex: 1 1 50%;
+      min-width: 0;
+
+      padding: 45px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+
+      background: rgba(255, 255, 255, 0.30);
+
+      backdrop-filter: blur(25px) saturate(180%);
+      -webkit-backdrop-filter: blur(25px) saturate(180%);
+    }
+
     .login-header {
       text-align: center;
       margin-bottom: 30px;
     }
-    
+
     .login-header h2 {
-      font-size: 24px;
+      font-size: 26px;
       color: var(--primary-color);
+      margin-bottom: 8px;
     }
-    
+
+    .login-header p {
+      font-size: 14px;
+      color: #444;
+    }
+
+    /* ERROR MESSAGE */
+
+    .error-message {
+      background-color: rgba(255, 235, 238, 0.95);
+      color: #c62828;
+
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+
+      text-align: center;
+      display: none;
+    }
+
+    /* FORM */
+
     .login-form {
       display: flex;
       flex-direction: column;
     }
-    
+
     .form-group {
-      margin-bottom: 20px;
       position: relative;
+      margin-bottom: 22px;
     }
-    
+
     .form-group label {
       display: block;
       margin-bottom: 8px;
-      font-weight: 500;
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
     }
-    
+
     .form-group input {
       width: 100%;
-      padding: 12px 15px 12px 40px;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      font-size: 16px;
-      transition: border-color 0.3s;
+      padding: 14px 15px 14px 44px;
+
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 12px;
+
+      font-size: 15px;
+      color: var(--text-color);
+
+      background: rgba(255, 255, 255, 0.45);
+
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+
+      outline: none;
+      transition: all 0.25s ease;
     }
-    
+
     .form-group input:focus {
       border-color: var(--primary-color);
-      outline: none;
+      background: rgba(255, 255, 255, 0.65);
+
+      box-shadow: 0 0 0 3px rgba(0, 153, 204, 0.15);
     }
-    
+
     .form-group i {
       position: absolute;
       left: 15px;
       top: 42px;
       color: var(--primary-color);
     }
-    
+
+    /* REMEMBER ME */
+
     .remember-me {
       display: flex;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
-    
+
     .remember-me input {
       margin-right: 10px;
+      accent-color: var(--primary-color);
     }
-    
+
+    .remember-me label {
+      font-size: 14px;
+      color: #333;
+    }
+
+    /* LOGIN BUTTON */
+
     .login-btn {
       background: var(--primary-color);
       color: var(--white);
-      border: none;
-      padding: 12px;
-      border-radius: 5px;
+
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 14px;
+
+      border-radius: 12px;
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
+
       cursor: pointer;
-      transition: background 0.3s;
+      transition: all 0.3s ease;
+
+      box-shadow: 0 8px 20px rgba(0, 153, 204, 0.2);
     }
-    
+
     .login-btn:hover {
       background: var(--secondary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 123, 255, 0.25);
     }
-    
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    /* FOOTER */
+
     .footer {
       text-align: center;
-      margin-top: 20px;
-      font-size: 14px;
-      color: #777;
+      margin-top: 25px;
+      font-size: 13px;
+      color: #555;
     }
-    
-    .error-message {
-      background-color: #ffebee;
-      color: #c62828;
-      padding: 10px;
-      border-radius: 5px;
-      margin-bottom: 20px;
-      text-align: center;
-      display: none;
-    }
-    
-    @media (max-width: 992px) {
-      .login-container {
-        width: 90%;
-        flex-direction: column;
-        height: auto;
+
+    /* TABLET AND MOBILE */
+
+    @media (max-width: 768px) {
+      body {
+        padding: 25px 15px;
+        background-attachment: scroll;
       }
-      
-      .left-panel, .right-panel {
+
+      .login-wrapper {
         width: 100%;
       }
+
+      .brand-header {
+        margin-bottom: 22px;
+      }
+
+      .brand-header img {
+        width: 300px;
+      }
+
+      .brand-header p {
+        font-size: 15px;
+      }
+
+      .login-container {
+        flex-direction: column;
+        border-radius: 22px;
+      }
+
+      .left-panel,
+      .right-panel {
+        flex: 1 1 100%;
+        width: 100%;
+      }
+
+      .left-panel {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+      }
+
+      .features {
+        margin-top: 25px;
+      }
+
+      .login-header h2 {
+        font-size: 23px;
+      }
     }
+
+    /* SMALL MOBILE */
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px;
+      }
+
+      .brand-header img {
+        width: 250px;
+      }
+
+      .brand-header p {
+        font-size: 14px;
+      }
+
+      .left-panel,
+      .right-panel {
+        padding: 28px 22px;
+      }
+
+      .feature {
+        font-size: 14px;
+      }
+
+      .login-header h2 {
+        font-size: 22px;
+      }
+    }
+
   </style>
 </head>
-<body>
-  <div class="login-container">
-   <div class="left-panel">
 
-    <div class="logo">
-        <img src="./images/meditracker-logo.png" alt="Meditracker Logo">
+<body>
+
+  <div class="login-wrapper">
+
+    <!-- STANDALONE LOGO OUTSIDE GLASS CARD -->
+
+    <div class="brand-header">
+      <img src="./images/meditracker-logo.png" alt="Meditracker Logo">
+      <p>USC Clinic Inventory System</p>
     </div>
 
-    <div class="tagline">USC Clinic Inventory System</div>
+    <!-- GLASS LOGIN CARD -->
 
-    <p>Efficiently manage your medical inventory with our comprehensive tracking system.</p>
+    <div class="login-container">
 
-    <div class="features">
-        <div class="feature">
+      <!-- LEFT INFORMATION PANEL -->
+
+      <div class="left-panel">
+
+        <p class="intro-text">
+          Efficiently manage your medical inventory with our comprehensive tracking system.
+        </p>
+
+        <div class="features">
+
+          <div class="feature">
             <i class="fas fa-check-circle"></i>
             <span>Track medicine inventory in real-time</span>
-        </div>
+          </div>
 
-        <div class="feature">
+          <div class="feature">
             <i class="fas fa-check-circle"></i>
             <span>Monitor expiry dates and stock levels</span>
-        </div>
+          </div>
 
-        <div class="feature">
+          <div class="feature">
             <i class="fas fa-check-circle"></i>
             <span>Generate detailed inventory reports</span>
-        </div>
+          </div>
 
-        <div class="feature">
+          <div class="feature">
             <i class="fas fa-check-circle"></i>
             <span>Secure and user-friendly interface</span>
+          </div>
+
         </div>
+
+      </div>
+
+      <!-- RIGHT LOGIN PANEL -->
+
+      <div class="right-panel">
+
+        <div class="login-header">
+          <h2>Login to Your Account</h2>
+          <p>Please enter your credentials to access the system</p>
+        </div>
+
+        <div class="error-message" id="errorMessage">
+          Invalid username or password
+        </div>
+
+        <form class="login-form" id="loginForm">
+
+          <div class="form-group">
+            <label for="username">Username</label>
+            <i class="fas fa-user"></i>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Enter your username"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <i class="fas fa-lock"></i>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+            >
+          </div>
+
+          <div class="remember-me">
+            <input type="checkbox" id="remember" name="remember">
+            <label for="remember">Remember me</label>
+          </div>
+
+          <button type="submit" class="login-btn">LOGIN</button>
+
+        </form>
+
+        <div class="footer">
+          <p>&copy; 2026 Meditracker - USC Clinic Inventory System</p>
+        </div>
+
+      </div>
+
     </div>
 
-</div>
-    
-    <div class="right-panel">
-      <div class="login-header">
-        <h2>Login to Your Account</h2>
-        <p>Please enter your credentials to access the system</p>
-      </div>
-      
-      <div class="error-message" id="errorMessage">
-        Invalid username or password
-      </div>
-      
-      <form class="login-form" id="loginForm">
-        <div class="form-group">
-          <label for="username">Username</label>
-          <i class="fas fa-user"></i>
-          <input type="text" id="username" name="username" placeholder="Enter your username" required>
-        </div>
-        
-        <div class="form-group">
-          <label for="password">Password</label>
-          <i class="fas fa-lock"></i>
-          <input type="password" id="password" name="password" placeholder="Enter your password" required>
-        </div>
-        
-        <div class="remember-me">
-          <input type="checkbox" id="remember" name="remember">
-          <label for="remember">Remember me</label>
-        </div>
-        
-        <button type="submit" class="login-btn">LOGIN</button>
-      </form>
-      
-      <div class="footer">
-        <p>&copy; 2026 Meditracker - USC Clinic Inventory System</p>
-      </div>
-    </div>
   </div>
+
+  <!-- AUTHENTICATION SCRIPT -->
 
   <script>
     document.getElementById('loginForm').addEventListener('submit', function(e) {
       e.preventDefault();
-      
+
       const username = document.getElementById('username').value;
       const password = document.getElementById('password').value;
-      
+
       // Send login request to server
       const xhr = new XMLHttpRequest();
       xhr.open('POST', 'authenticate.php', true);
       xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-      
+
       xhr.onload = function() {
         if (xhr.status === 200) {
           try {
             const response = JSON.parse(xhr.responseText);
-            
+
             if (response.success) {
               // Redirect to inventory page on successful login
               window.location.href = 'GUI.html';
             } else {
               // Show error message
-              document.getElementById('errorMessage').textContent = response.message || 'Invalid username or password';
+              document.getElementById('errorMessage').textContent =
+                response.message || 'Invalid username or password';
+
               document.getElementById('errorMessage').style.display = 'block';
             }
           } catch (e) {
-            // If the response is not JSON, check if it contains success message
+            // If response is not JSON
             if (xhr.responseText.includes('success')) {
               window.location.href = 'GUI.html';
             } else {
-              document.getElementById('errorMessage').textContent = 'Login failed. Please try again.';
+              document.getElementById('errorMessage').textContent =
+                'Login failed. Please try again.';
+
               document.getElementById('errorMessage').style.display = 'block';
             }
           }
         } else {
-          document.getElementById('errorMessage').textContent = 'Server error. Please try again later.';
+          document.getElementById('errorMessage').textContent =
+            'Server error. Please try again later.';
+
           document.getElementById('errorMessage').style.display = 'block';
         }
       };
-      
+
       xhr.onerror = function() {
-        document.getElementById('errorMessage').textContent = 'Network error. Please check your connection.';
+        document.getElementById('errorMessage').textContent =
+          'Network error. Please check your connection.';
+
         document.getElementById('errorMessage').style.display = 'block';
       };
-      
-      xhr.send(`username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&remember=${document.getElementById('remember').checked ? '1' : '0'}`);
+
+      xhr.send(
+        `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&remember=${document.getElementById('remember').checked ? '1' : '0'}`
+      );
     });
   </script>
+
 </body>
 </html>

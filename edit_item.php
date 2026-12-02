@@ -1,5 +1,8 @@
 <?php
+session_start();
 include('db_connection.php');
+
+$currentUser = $_SESSION['username'] ?? 'admin';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $rawQuantity = $_POST['quantity'] ?? '';
@@ -10,24 +13,34 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         exit;
     }
 
-    // Sanitize input data to prevent SQL injection
-    $id = mysqli_real_escape_string($conn, $_POST['id']);
-    $product = mysqli_real_escape_string($conn, $_POST['product']);
-    $productId = mysqli_real_escape_string($conn, $_POST['productId']);
-    $form = mysqli_real_escape_string($conn, $_POST['form']);
-    $expiry = mysqli_real_escape_string($conn, $_POST['expiry']);
-    $location = mysqli_real_escape_string($conn, $_POST['location']);
-    $quantity = (int)$rawQuantity;
-    $remarks = mysqli_real_escape_string($conn, $_POST['remarks']);
+    $rawId = $_POST['id'] ?? '';
+    $rawProduct = $_POST['product'] ?? '';
+    $rawProductId = $_POST['productId'] ?? '';
+    $rawForm = $_POST['form'] ?? '';
+    $rawExpiry = $_POST['expiry'] ?? '';
+    $rawLocation = $_POST['location'] ?? '';
+    $quantity = (float)$rawQuantity;
+    $rawRemarks = $_POST['remarks'] ?? '';
 
-    // If id is not provided, try to find the record by unique_id
-    if (empty($id)) {
-        $checkSql = "SELECT id FROM medicines WHERE unique_id = '$productId' LIMIT 1";
-        $checkResult = mysqli_query($conn, $checkSql);
-        if ($checkResult && mysqli_num_rows($checkResult) > 0) {
-            $row = mysqli_fetch_assoc($checkResult);
-            $id = $row['id'];
-        }
+    $id = mysqli_real_escape_string($conn, $rawId);
+    $product = mysqli_real_escape_string($conn, $rawProduct);
+    $productId = mysqli_real_escape_string($conn, $rawProductId);
+    $form = mysqli_real_escape_string($conn, $rawForm);
+    $expiry = mysqli_real_escape_string($conn, $rawExpiry);
+    $location = mysqli_real_escape_string($conn, $rawLocation);
+    $remarks = mysqli_real_escape_string($conn, $rawRemarks);
+
+    // Fetch existing record before updating
+    $old = null;
+    if (!empty($id)) {
+        $oldResult = mysqli_query($conn, "SELECT * FROM medicines WHERE id = '$id' LIMIT 1");
+    } else {
+        $oldResult = mysqli_query($conn, "SELECT * FROM medicines WHERE unique_id = '$productId' LIMIT 1");
+    }
+
+    if ($oldResult && mysqli_num_rows($oldResult) > 0) {
+        $old = mysqli_fetch_assoc($oldResult);
+        $id = $old['id'];
     }
 
     if (!empty($id)) {
@@ -41,6 +54,42 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     if (mysqli_query($conn, $sql)) {
+        if ($old && !empty($id)) {
+            $changes = [];
+            if ((float)$old['quantity'] !== $quantity) {
+                $changes[] = "edited QUANTITY: {$quantity}";
+            }
+            if (($old['remarks'] ?? '') !== $rawRemarks) {
+                $changes[] = (($old['remarks'] ?? '') === '')
+                    ? "added remark: {$rawRemarks}"
+                    : "edited remark: {$rawRemarks}";
+            }
+            if (($old['name'] ?? '') !== $rawProduct) {
+                $changes[] = "edited PRODUCT: {$rawProduct}";
+            }
+            if (($old['unique_id'] ?? '') !== $rawProductId) {
+                $changes[] = "edited ID: {$rawProductId}";
+            }
+            if (($old['form'] ?? '') !== $rawForm) {
+                $changes[] = "edited FORM: {$rawForm}";
+            }
+            if (($old['expiry_date'] ?? '') !== $rawExpiry) {
+                $changes[] = "edited EXPIRY: {$rawExpiry}";
+            }
+            if (($old['location'] ?? '') !== $rawLocation) {
+                $changes[] = "edited LOCATION: {$rawLocation}";
+            }
+
+            if (!empty($changes)) {
+                $logStmt = $conn->prepare("INSERT INTO item_logs (medicine_id, username, action_detail) VALUES (?, ?, ?)");
+                foreach ($changes as $detail) {
+                    $logStmt->bind_param("iss", $id, $currentUser, $detail);
+                    $logStmt->execute();
+                }
+                $logStmt->close();
+            }
+        }
+
         echo "Item updated successfully!";
     } else {
         echo "Error: " . mysqli_error($conn);

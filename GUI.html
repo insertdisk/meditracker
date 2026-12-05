@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>USC Clinic Inventory System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -111,6 +113,7 @@
             font-weight: 500;
             transition: background-color 0.2s;
             font-size: 14px;
+            white-space: nowrap;
         }
         
         .btn-sort {
@@ -127,6 +130,14 @@
         
         .btn-delete {
             background-color: var(--delete-color);
+        }
+        
+        .btn-export {
+            background-color: #c0392b;
+        }
+
+        .btn-export:hover {
+            background-color: #a93226;
         }
         
         .btn-exit {
@@ -212,32 +223,6 @@
         
         .responsive-table {
             overflow-x: auto;
-        }
-        
-        /* Sort dropdown styles */
-        .sort-dropdown {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background-color: white;
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            z-index: 10;
-            display: none;
-        }
-        
-        .sort-dropdown.show {
-            display: block;
-        }
-        
-        .sort-option {
-            padding: 8px 15px;
-            cursor: pointer;
-        }
-        
-        .sort-option:hover {
-            background-color: var(--light-blue);
         }
         
         @media (max-width: 768px) {
@@ -329,7 +314,7 @@
             display: flex;
             justify-content: flex-end;
             gap: 10px;
-            margin-top: 10px;
+            margin-top: 15px;
         }
 
         .modal-footer button {
@@ -393,18 +378,6 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-        }
-
-        .modal-delete-body label {
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .modal-delete-body input {
-            padding: 8px;
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            width: 100%;
         }
 
         .modal-delete-footer {
@@ -540,77 +513,76 @@
         }
 
         /* Email-style Pagination Footer */
-.pagination-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 20px;
-    background-color: var(--header-bg);
-    border-top: 1px solid var(--border-color);
-    font-size: 14px;
-    color: #555;
-    flex-wrap: wrap;
-    gap: 10px;
-}
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background-color: var(--header-bg);
+            border-top: 1px solid var(--border-color);
+            font-size: 14px;
+            color: #555;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
 
-.pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
 
-.page-btn {
-    min-width: 32px;
-    height: 32px;
-    padding: 0 8px;
-    border: 1px solid var(--border-color);
-    background-color: white;
-    color: #333;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
-    transition: all 0.15s;
-}
+        .page-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            color: #333;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s;
+        }
 
-.page-btn:hover:not(:disabled) {
-    background-color: var(--light-blue);
-    border-color: var(--primary-color);
-}
+        .page-btn:hover:not(:disabled) {
+            background-color: var(--light-blue);
+            border-color: var(--primary-color);
+        }
 
-.page-btn.active {
-    background-color: var(--primary-color);
-    color: white;
-    border-color: var(--primary-color);
-}
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
 
-.page-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
 
-.page-ellipsis {
-    padding: 0 4px;
-    color: #888;
-}
+        .page-ellipsis {
+            padding: 0 4px;
+            color: #888;
+        }
 
-.page-jump {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin-left: 8px;
-}
+        .page-jump {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 8px;
+        }
 
-.page-jump input {
-    width: 60px;
-    height: 32px;
-    padding: 4px 8px;
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
-    text-align: center;
-    font-size: 13px;
-}
-
+        .page-jump input {
+            width: 60px;
+            height: 32px;
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            text-align: center;
+            font-size: 13px;
+        }
     </style>
 </head>
 <body>
@@ -644,10 +616,13 @@
                 <button class="btn btn-edit" id="editBtn">
                     <i class="fas fa-edit"></i> Edit
                 </button>
-                <button class="btn btn-delete" id="deleteBtn">
+                <button class="btn btn-delete" id="deleteBtn" title="Delete Selected">
                     <i class="fas fa-trash"></i>
                 </button>
-                <button class="btn btn-exit" id="exitBtn">
+                <button class="btn btn-export" id="exportLowStockBtn" title="Export Low-Stock Summary Report (PDF)">
+                    <i class="fas fa-file-pdf"></i>
+                </button>
+                <button class="btn btn-exit" id="exitBtn" title="Exit">
                     <i class="fas fa-sign-out-alt"></i>
                 </button>
             </div>
@@ -672,9 +647,9 @@
                 </tbody>
             </table>
             <div class="pagination-bar" id="paginationBar">
-            <div class="pagination-info" id="paginationInfo">0–0 of 0</div>
-            <div class="pagination-controls" id="paginationControls"></div>
-        </div>
+                <div class="pagination-info" id="paginationInfo">0–0 of 0</div>
+                <div class="pagination-controls" id="paginationControls"></div>
+            </div>
         </div>
     </div>
 
@@ -760,17 +735,43 @@
         </div>
     </div>
 
+    <!-- Modal for confirming Low-Stock PDF export -->
+    <div class="modal" id="exportPdfModal">
+        <div class="modal-content" style="width: 420px; max-width: 95%;">
+            <div class="modal-header">Export Low-Stock Summary Report</div>
+            <div class="modal-body">
+                <p id="exportSummaryText" style="font-size: 14px; color: #333; line-height: 1.5;">
+                    Checking low-stock items...
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelExportPdf">Cancel</button>
+                <button class="btn-save" id="confirmExportPdf">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentSortColumn = 'name';
+        let currentSortOrder = 'asc';
+        let currentSearchTerm = '';
+        let cachedLowStockData = null;
+
         document.addEventListener('DOMContentLoaded', function() {
             // Load inventory data on page load
-            loadInventoryData();
+            loadInventoryData(1);
             
-            // Add event listeners to buttons
+            // Add event listeners to toolbar buttons
             document.getElementById('sortBtn').addEventListener('click', toggleSortDropdown);
             document.getElementById('addBtn').addEventListener('click', showAddModal);
             document.getElementById('editBtn').addEventListener('click', showEditModal);
             document.getElementById('deleteBtn').addEventListener('click', showDeleteModal);
             document.getElementById('exitBtn').addEventListener('click', exitApplication);
+            document.getElementById('exportLowStockBtn').addEventListener('click', showExportPdfModal);
             
             // Add event listeners to modal buttons
             document.getElementById('cancelAdd').addEventListener('click', hideAddModal);
@@ -781,6 +782,15 @@
             document.getElementById('confirmDelete').addEventListener('click', deleteSelectedItems);
             document.getElementById('closeLogModal').addEventListener('click', function() {
                 document.getElementById('itemLogModal').style.display = 'none';
+            });
+            document.getElementById('cancelExportPdf').addEventListener('click', function() {
+                document.getElementById('exportPdfModal').style.display = 'none';
+            });
+            document.getElementById('confirmExportPdf').addEventListener('click', function() {
+                document.getElementById('exportPdfModal').style.display = 'none';
+                if (cachedLowStockData) {
+                    generateLowStockPDF(cachedLowStockData);
+                }
             });
             
             // Add event listener to search input
@@ -803,17 +813,6 @@
                     const column = this.getAttribute('data-column');
                     const currentOrder = this.getAttribute('data-order') || 'asc';
                     const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
-                    
-                    // Reset all headers
-                    document.querySelectorAll('.inventory-table th[data-column]').forEach(h => {
-                        h.setAttribute('data-order', '');
-                        h.querySelector('i').className = 'fas fa-sort';
-                    });
-                    
-                    // Set new order on clicked header
-                    this.setAttribute('data-order', newOrder);
-                    this.querySelector('i').className = newOrder === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
-                    
                     sortTable(column, newOrder);
                 });
             });
@@ -828,35 +827,120 @@
                 }
             });
         });
-        
-        // Function to load inventory data
-        function loadInventoryData() {
+
+        // Unified function to load inventory data with pagination, sorting, and search
+        function loadInventoryData(page = 1) {
+            currentPage = page;
+            const url = `fetch_items.php?page=${encodeURIComponent(currentPage)}&sort=${encodeURIComponent(currentSortColumn)}&order=${encodeURIComponent(currentSortOrder)}&searchTerm=${encodeURIComponent(currentSearchTerm)}`;
+
             const xhr = new XMLHttpRequest();
-            xhr.open('GET', 'fetch_items.php', true);
-            
+            xhr.open('GET', url, true);
+
             xhr.onload = function() {
                 if (xhr.status === 200) {
-                    document.getElementById('inventoryTableBody').innerHTML = xhr.responseText;
-                    attachCheckboxListeners();
-                    highlightLowStockRows();
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        document.getElementById('inventoryTableBody').innerHTML = data.html;
+                        currentPage = data.currentPage;
+                        totalPages = data.totalPages;
+
+                        attachCheckboxListeners();
+                        highlightLowStockRows();
+                        renderPagination(data.totalItems, data.currentPage, data.totalPages, data.limit);
+                    } catch (e) {
+                        console.error('Invalid JSON from fetch_items.php:', xhr.responseText);
+                        alert('Error parsing inventory data.');
+                    }
                 } else {
                     alert('Error loading inventory data.');
                 }
             };
-            
+
             xhr.onerror = function() {
                 alert('Error loading inventory data. Please check your connection.');
             };
-            
+
             xhr.send();
         }
-        
-        // Function to toggle sort dropdown
+
+        // Render Gmail-style range ("1–20 of 5,667") + < 1 2 3 ... [ page input ] >
+        function renderPagination(totalItems, page, pages, limit) {
+            const infoEl = document.getElementById('paginationInfo');
+            const controlsEl = document.getElementById('paginationControls');
+
+            if (totalItems === 0) {
+                infoEl.textContent = '0–0 of 0';
+                controlsEl.innerHTML = '';
+                return;
+            }
+
+            const start = (page - 1) * limit + 1;
+            const end = Math.min(page * limit, totalItems);
+            infoEl.textContent = `${start.toLocaleString()}–${end.toLocaleString()} of ${totalItems.toLocaleString()}`;
+
+            let html = `<button class="page-btn" id="prevPageBtn" ${page <= 1 ? 'disabled' : ''} title="Previous page"><i class="fas fa-chevron-left"></i></button>`;
+
+            const pageNumbers = new Set([1, pages]);
+            for (let i = Math.max(1, page - 2); i <= Math.min(pages, page + 2); i++) {
+                pageNumbers.add(i);
+            }
+            const sortedPages = Array.from(pageNumbers).sort((a, b) => a - b);
+
+            let lastPage = 0;
+            sortedPages.forEach(p => {
+                if (lastPage && p - lastPage > 1) {
+                    html += `<span class="page-ellipsis">...</span>`;
+                }
+                html += `<button class="page-btn ${p === page ? 'active' : ''}" data-page="${p}">${p}</button>`;
+                lastPage = p;
+            });
+
+            html += `<button class="page-btn" id="nextPageBtn" ${page >= pages ? 'disabled' : ''} title="Next page"><i class="fas fa-chevron-right"></i></button>`;
+
+            html += `
+                <div class="page-jump">
+                    <span>Go to:</span>
+                    <input type="number" id="pageJumpInput" min="1" max="${pages}" placeholder="${page}">
+                </div>
+            `;
+
+            controlsEl.innerHTML = html;
+
+            document.getElementById('prevPageBtn').addEventListener('click', () => {
+                if (currentPage > 1) loadInventoryData(currentPage - 1);
+            });
+
+            document.getElementById('nextPageBtn').addEventListener('click', () => {
+                if (currentPage < totalPages) loadInventoryData(currentPage + 1);
+            });
+
+            controlsEl.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetPage = parseInt(this.getAttribute('data-page'), 10);
+                    if (targetPage !== currentPage) {
+                        loadInventoryData(targetPage);
+                    }
+                });
+            });
+
+            const jumpInput = document.getElementById('pageJumpInput');
+            jumpInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    let targetPage = parseInt(this.value, 10);
+                    if (!Number.isNaN(targetPage)) {
+                        targetPage = Math.max(1, Math.min(totalPages, targetPage));
+                        loadInventoryData(targetPage);
+                    }
+                }
+            });
+        }
+
+        // Toggle sort dropdown
         function toggleSortDropdown() {
             document.getElementById('sortDropdown').classList.toggle('show');
         }
         
-        // Function to show add modal
+        // Show add modal
         function showAddModal() {
             document.getElementById('addItemModal').style.display = 'flex';
             document.querySelectorAll('#addItemModal input').forEach(input => {
@@ -864,12 +948,12 @@
             });
         }
         
-        // Function to hide add modal
+        // Hide add modal
         function hideAddModal() {
             document.getElementById('addItemModal').style.display = 'none';
         }
         
-        // Function to save new item
+        // Save new item
         function saveNewItem() {
             const product = document.getElementById('product').value;
             const productId = document.getElementById('productId').value;
@@ -898,15 +982,11 @@
                             if (alertMatch && alertMatch[1]) {
                                 alert(alertMatch[1]);
                             }
-                            loadInventoryData();
                         } else {
-                            document.getElementById('inventoryTableBody').insertAdjacentHTML('beforeend', xhr.responseText);
-                            attachCheckboxListeners();
-                            highlightLowStockRows();
                             alert('Item added successfully!');
                         }
-                        
                         hideAddModal();
+                        loadInventoryData(currentPage);
                     }
                 } else {
                     alert('Error adding item.');
@@ -920,7 +1000,7 @@
             xhr.send(`product=${encodeURIComponent(product)}&productId=${encodeURIComponent(productId)}&form=${encodeURIComponent(form)}&expiry=${encodeURIComponent(expiry)}&location=${encodeURIComponent(location)}&quantity=${encodeURIComponent(quantity)}&remarks=${encodeURIComponent(remarks)}`);
         }
         
-        // Function to show edit modal
+        // Show edit modal
         function showEditModal() {
             const selectedRows = document.querySelectorAll('tr.selected');
             
@@ -951,12 +1031,12 @@
             document.getElementById('editItemModal').style.display = 'flex';
         }
         
-        // Function to hide edit modal
+        // Hide edit modal
         function hideEditModal() {
             document.getElementById('editItemModal').style.display = 'none';
         }
         
-        // Function to save edited item
+        // Save edited item
         function saveEditedItem() {
             const id = document.getElementById('editId').value;
             const product = document.getElementById('editProduct').value;
@@ -982,7 +1062,7 @@
                         alert(xhr.responseText);
                     } else {
                         hideEditModal();
-                        loadInventoryData();
+                        loadInventoryData(currentPage);
                         alert('Item updated successfully!');
                     }
                 } else {
@@ -1023,7 +1103,7 @@
             });
         }
 
-        // Function to show delete modal
+        // Show delete modal
         function showDeleteModal() {
             const selectedRows = document.querySelectorAll('tr.selected');
             
@@ -1045,12 +1125,12 @@
             document.getElementById('deleteItemModal').style.display = 'flex';
         }
         
-        // Function to hide delete modal
+        // Hide delete modal
         function hideDeleteModal() {
             document.getElementById('deleteItemModal').style.display = 'none';
         }
         
-        // Function to delete selected items
+        // Delete selected items
         function deleteSelectedItems() {
             const selectedRows = document.querySelectorAll('tr.selected');
             let deletedCount = 0;
@@ -1069,7 +1149,7 @@
                         
                         if (deletedCount === totalCount) {
                             hideDeleteModal();
-                            loadInventoryData();
+                            loadInventoryData(currentPage);
                             alert('Selected items deleted successfully!');
                         }
                     } else {
@@ -1085,75 +1165,124 @@
             });
         }
         
-        // Function to search items
+        // Search items via fetch_items.php and reset to page 1
         function searchItems() {
-            const searchTerm = document.getElementById('searchInput').value;
-            
-            if (searchTerm.length === 0) {
-                loadInventoryData();
-                return;
-            }
-            
-            const xhr = new XMLHttpRequest();
-            xhr.open('GET', `search_item.php?searchTerm=${encodeURIComponent(searchTerm)}`, true);
-            
-            xhr.onload = function() {
-                if (xhr.status === 200) {
-                    document.getElementById('inventoryTableBody').innerHTML = xhr.responseText;
-                    attachCheckboxListeners();
-                    highlightLowStockRows();
-                } else {
-                    alert('Error searching items.');
-                }
-            };
-            
-            xhr.onerror = function() {
-                alert('Error searching items. Please check your connection.');
-            };
-            
-            xhr.send();
+            currentSearchTerm = document.getElementById('searchInput').value.trim();
+            loadInventoryData(1);
         }
-        
-        // Function to sort table
+
+        // Sort table via fetch_items.php and keep pagination in sync
         function sortTable(column, order) {
-            const xhr = new XMLHttpRequest();
-            xhr.open('GET', `fetch_items.php?sort=${column}&order=${order}`, true);
-            
-            xhr.onload = function() {
-                if (xhr.status === 200) {
-                    document.getElementById('inventoryTableBody').innerHTML = xhr.responseText;
-                    attachCheckboxListeners();
-                    highlightLowStockRows();
-                    
-                    document.querySelectorAll('.inventory-table th[data-column]').forEach(header => {
-                        const headerColumn = header.getAttribute('data-column');
-                        if (headerColumn === column) {
-                            header.setAttribute('data-order', order);
-                            header.querySelector('i').className = order === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
-                        } else {
-                            header.setAttribute('data-order', '');
-                            header.querySelector('i').className = 'fas fa-sort';
-                        }
-                    });
+            currentSortColumn = column;
+            currentSortOrder = order;
+            loadInventoryData(1);
+
+            document.querySelectorAll('.inventory-table th[data-column]').forEach(header => {
+                const headerColumn = header.getAttribute('data-column');
+                if (headerColumn === column) {
+                    header.setAttribute('data-order', order);
+                    header.querySelector('i').className = order === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
                 } else {
-                    alert('Error sorting table.');
+                    header.setAttribute('data-order', '');
+                    header.querySelector('i').className = 'fas fa-sort';
                 }
-            };
-            
-            xhr.onerror = function() {
-                alert('Error sorting table. Please check your connection.');
-            };
-            
-            xhr.send();
+            });
+        }
+
+        // Show confirmation modal before exporting Low-Stock PDF
+        async function showExportPdfModal() {
+            const modal = document.getElementById('exportPdfModal');
+            const summaryText = document.getElementById('exportSummaryText');
+            const confirmBtn = document.getElementById('confirmExportPdf');
+
+            summaryText.textContent = 'Checking low-stock records...';
+            confirmBtn.disabled = true;
+            confirmBtn.style.display = 'inline-block';
+            modal.style.display = 'flex';
+
+            try {
+                const response = await fetch('fetch_low_stock.php');
+                if (!response.ok) throw new Error('Failed to fetch low-stock records.');
+
+                const data = await response.json();
+                cachedLowStockData = data;
+
+                if (!data.items || data.items.length === 0) {
+                    summaryText.innerHTML = 'All medical supplies are sufficiently stocked (<strong>0 items</strong> below 10 units). No report needs to be generated.';
+                    confirmBtn.style.display = 'none';
+                } else {
+                    summaryText.innerHTML = `Found <strong>${data.total_low_stock} item(s)</strong> with stock below 10 units.<br><br>Would you like to generate and download the <strong>Low-Stock Summary Report (PDF)</strong>?`;
+                    confirmBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error(error);
+                summaryText.textContent = 'Error loading low-stock records. Please check your connection.';
+                confirmBtn.style.display = 'none';
+            }
+        }
+
+        // Generate and download the Low-Stock Summary PDF
+        function generateLowStockPDF(data) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            // Header Banner
+            doc.setFontSize(16);
+            doc.setTextColor(0, 119, 182);
+            doc.text('USC Meditracker — Low-Stock Summary Report', 14, 16);
+
+            doc.setFontSize(10);
+            doc.setTextColor(80, 80, 80);
+            doc.text(`Generated on: ${data.generated_at}   |   Prepared by: ${data.generated_by}`, 14, 23);
+            doc.text(`Reorder Threshold: < 10 Units   |   Total Low-Stock Items: ${data.total_low_stock}`, 14, 29);
+
+            const tableRows = data.items.map((item, index) => [
+                index + 1,
+                item.unique_id,
+                item.name,
+                item.form,
+                item.location,
+                item.expiry_date,
+                parseFloat(item.quantity).toFixed(2),
+                item.remarks || '—'
+            ]);
+
+            doc.autoTable({
+                startY: 35,
+                head: [['#', 'Product ID', 'Product Name', 'Form', 'Location', 'Expiry Date', 'Qty Left', 'Remarks']],
+                body: tableRows,
+                theme: 'grid',
+                headStyles: {
+                    fillColor: [185, 28, 28],
+                    textColor: 255,
+                    fontStyle: 'bold'
+                },
+                styles: {
+                    fontSize: 9,
+                    cellPadding: 3
+                },
+                columnStyles: {
+                    0: { cellWidth: 10, halign: 'center' },
+                    6: { halign: 'right', fontStyle: 'bold', textColor: [185, 28, 28] }
+                }
+            });
+
+            const finalY = doc.lastAutoTable.finalY + 14;
+            doc.setFontSize(9);
+            doc.setTextColor(60, 60, 60);
+            doc.text('Reviewed / Approved for Reorder by: _______________________________     Date: _______________', 14, finalY);
+
+            const today = new Date().toISOString().split('T')[0];
+            doc.save(`USC_Meditracker_Low_Stock_Report_${today}.pdf`);
         }
         
-        // Function to attach checkbox, info icon, and row log listeners
+        // Attach checkbox, info icon, and row log listeners
         function attachCheckboxListeners() {
             document.querySelectorAll('.inventory-table tbody tr').forEach(row => {
                 const checkbox = row.querySelector('.checkbox');
                 if (checkbox) {
                     checkbox.addEventListener('click', function(e) {
-                        e.stopPropagation(); // Prevent row click from opening log modal
+                        e.stopPropagation();
                     });
 
                     checkbox.addEventListener('change', function() {
@@ -1176,14 +1305,14 @@
             
             document.querySelectorAll('.info-icon').forEach(icon => {
                 icon.addEventListener('click', function(e) {
-                    e.stopPropagation(); // Prevent row selection or log modal
+                    e.stopPropagation();
                     const remarks = this.getAttribute('data-remarks') || 'No additional information available.';
                     alert(remarks);
                 });
             });
         }
 
-        // Function to open and load the item log modal
+        // Open and load the item log modal
         function showItemLogs(medicineId, productName) {
             document.getElementById('logModalTitle').textContent = productName.toUpperCase();
             document.getElementById('logModalBody').innerHTML = 'Loading logs...';
@@ -1204,7 +1333,7 @@
             xhr.send();
         }
         
-        // Function to format date for input field
+        // Format date for input field
         function formatDateForInput(dateString) {
             if (!dateString) return '';
             
@@ -1214,152 +1343,12 @@
             return `${parts[2]}-${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
         }
         
-        // Function to exit application
+        // Exit application
         function exitApplication() {
             if (confirm('Are you sure you want to exit?')) {
                 window.location.href = 'login.html';
             }
         }
-
-        let currentPage = 1;
-let totalPages = 1;
-let currentSortColumn = 'name';
-let currentSortOrder = 'asc';
-let currentSearchTerm = '';
-
-// Unified function to load inventory data with pagination, sorting, and search
-function loadInventoryData(page = 1) {
-    currentPage = page;
-    const url = `fetch_items.php?page=${encodeURIComponent(currentPage)}&sort=${encodeURIComponent(currentSortColumn)}&order=${encodeURIComponent(currentSortOrder)}&searchTerm=${encodeURIComponent(currentSearchTerm)}`;
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', url, true);
-
-    xhr.onload = function() {
-        if (xhr.status === 200) {
-            try {
-                const data = JSON.parse(xhr.responseText);
-                document.getElementById('inventoryTableBody').innerHTML = data.html;
-                currentPage = data.currentPage;
-                totalPages = data.totalPages;
-
-                attachCheckboxListeners();
-                highlightLowStockRows();
-                renderPagination(data.totalItems, data.currentPage, data.totalPages, data.limit);
-            } catch (e) {
-                console.error('Invalid JSON from fetch_items.php:', xhr.responseText);
-                alert('Error parsing inventory data.');
-            }
-        } else {
-            alert('Error loading inventory data.');
-        }
-    };
-
-    xhr.onerror = function() {
-        alert('Error loading inventory data. Please check your connection.');
-    };
-
-    xhr.send();
-}
-
-// Render Gmail-style range ("1–20 of 5,667") + < 1 2 3 ... [ page input ] >
-function renderPagination(totalItems, page, pages, limit) {
-    const infoEl = document.getElementById('paginationInfo');
-    const controlsEl = document.getElementById('paginationControls');
-
-    if (totalItems === 0) {
-        infoEl.textContent = '0–0 of 0';
-        controlsEl.innerHTML = '';
-        return;
-    }
-
-    const start = (page - 1) * limit + 1;
-    const end = Math.min(page * limit, totalItems);
-    infoEl.textContent = `${start.toLocaleString()}–${end.toLocaleString()} of ${totalItems.toLocaleString()}`;
-
-    let html = `<button class="page-btn" id="prevPageBtn" ${page <= 1 ? 'disabled' : ''} title="Previous page"><i class="fas fa-chevron-left"></i></button>`;
-
-    // Build page number list (1, 2, 3 ... current-1, current, current+1 ... last)
-    const pageNumbers = new Set([1, pages]);
-    for (let i = Math.max(1, page - 2); i <= Math.min(pages, page + 2); i++) {
-        pageNumbers.add(i);
-    }
-    const sortedPages = Array.from(pageNumbers).sort((a, b) => a - b);
-
-    let lastPage = 0;
-    sortedPages.forEach(p => {
-        if (lastPage && p - lastPage > 1) {
-            html += `<span class="page-ellipsis">...</span>`;
-        }
-        html += `<button class="page-btn ${p === page ? 'active' : ''}" data-page="${p}">${p}</button>`;
-        lastPage = p;
-    });
-
-    html += `<button class="page-btn" id="nextPageBtn" ${page >= pages ? 'disabled' : ''} title="Next page"><i class="fas fa-chevron-right"></i></button>`;
-
-    // Quick page jump input box
-    html += `
-        <div class="page-jump">
-            <span>Go to:</span>
-            <input type="number" id="pageJumpInput" min="1" max="${pages}" placeholder="${page}">
-        </div>
-    `;
-
-    controlsEl.innerHTML = html;
-
-    // Attach click events
-    document.getElementById('prevPageBtn').addEventListener('click', () => {
-        if (currentPage > 1) loadInventoryData(currentPage - 1);
-    });
-
-    document.getElementById('nextPageBtn').addEventListener('click', () => {
-        if (currentPage < totalPages) loadInventoryData(currentPage + 1);
-    });
-
-    controlsEl.querySelectorAll('.page-btn[data-page]').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const targetPage = parseInt(this.getAttribute('data-page'), 10);
-            if (targetPage !== currentPage) {
-                loadInventoryData(targetPage);
-            }
-        });
-    });
-
-    const jumpInput = document.getElementById('pageJumpInput');
-    jumpInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-            let targetPage = parseInt(this.value, 10);
-            if (!Number.isNaN(targetPage)) {
-                targetPage = Math.max(1, Math.min(totalPages, targetPage));
-                loadInventoryData(targetPage);
-            }
-        }
-    });
-}
-
-// Update searchItems() to reset to page 1 and filter via fetch_items.php
-function searchItems() {
-    currentSearchTerm = document.getElementById('searchInput').value.trim();
-    loadInventoryData(1);
-}
-
-// Update sortTable() to keep pagination and search in sync
-function sortTable(column, order) {
-    currentSortColumn = column;
-    currentSortOrder = order;
-    loadInventoryData(1);
-
-    document.querySelectorAll('.inventory-table th[data-column]').forEach(header => {
-        const headerColumn = header.getAttribute('data-column');
-        if (headerColumn === column) {
-            header.setAttribute('data-order', order);
-            header.querySelector('i').className = order === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
-        } else {
-            header.setAttribute('data-order', '');
-            header.querySelector('i').className = 'fas fa-sort';
-        }
-    });
-}
     </script>
 </body>
 </html>

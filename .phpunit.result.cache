@@ -1,0 +1,1 @@
+{"version":2,"defects":[],"times":{"MeditrackerTest::testLowStockThreshold":0.007,"MeditrackerTest::testRejectsNegativeQuantity":0,"MeditrackerTest::testRestockMergesExistingQuantity":0.001,"MeditrackerTest::testRestockThrowsExceptionOnNegativeInput":0.001,"MeditrackerTest::testAuditLogFormatting":0.001}}

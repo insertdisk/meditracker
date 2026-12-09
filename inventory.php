@@ -1,33 +1,16 @@
 <?php
-// Include your database connection file
-include('db_connection.php');
-
-// Handle sorting
-$orderBy = "name"; // Default sort
-$orderDirection = "ASC"; // Default direction
-
-if (isset($_GET['sort']) && isset($_GET['dir'])) {
-    $allowedColumns = ['name', 'unique_id', 'form', 'expiry_date', 'location', 'quantity'];
-    $column = $_GET['sort'];
-    $direction = $_GET['dir'];
-    
-    if (in_array($column, $allowedColumns) && ($direction === 'ASC' || $direction === 'DESC')) {
-        $orderBy = $column;
-        $orderDirection = $direction;
-    }
+session_start();
+if (!isset($_SESSION['username'])) {
+    header("Location: login.html");
+    exit;
 }
-
-// Fetch items from database
-$sql = "SELECT * FROM medicines ORDER BY $orderBy $orderDirection";
-$result = $conn->query($sql);
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediStock | USC Clinic Inventory System</title>
+    <title>USC Clinic Inventory System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         :root {
@@ -36,8 +19,21 @@ $result = $conn->query($sql);
             --light-blue: #e6f7ff;
             --border-color: #ddd;
             --header-bg: #f8f9fa;
+            --delete-color: #e74c3c;
+            --exit-color: #f39c12;
         }
         
+        body {
+            background: url("./images/usc.jpg");
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            padding: 0.5px 0.5px;
+            background-color: #f5f5f5;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -45,11 +41,8 @@ $result = $conn->query($sql);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         
-        body {
-            background-color: #f5f5f5;
-        }
-        
         .container {
+            width: 100%;
             max-width: 1200px;
             margin: 20px auto;
             background-color: white;
@@ -73,8 +66,10 @@ $result = $conn->query($sql);
         }
         
         .logo img {
-            width: 40px;
-            height: 40px;
+            height: 56px;
+            width: auto;
+            max-width: 140px;
+            object-fit: contain;
         }
         
         .logo h1 {
@@ -109,11 +104,11 @@ $result = $conn->query($sql);
         
         .action-buttons {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
         
         .btn {
-            padding: 8px 20px;
+            padding: 8px 12px;
             border-radius: 5px;
             border: none;
             color: white;
@@ -123,6 +118,7 @@ $result = $conn->query($sql);
             gap: 5px;
             font-weight: 500;
             transition: background-color 0.2s;
+            font-size: 14px;
         }
         
         .btn-sort {
@@ -136,19 +132,17 @@ $result = $conn->query($sql);
         .btn-edit {
             background-color: #00b8d4;
         }
-        
-        .btn-export {
+
+        .btn-print {
             background-color: #00b8d4;
         }
         
-        /* Change delete button color to red */
         .btn-delete {
-            background-color: #e74c3c !important;
+            background-color: var(--delete-color);
         }
         
-        /* Exit button style */
         .btn-exit {
-            background-color: #34495e;
+            background-color: var(--exit-color);
         }
         
         .btn:hover {
@@ -180,6 +174,10 @@ $result = $conn->query($sql);
             padding: 12px 15px;
             border-bottom: 1px solid var(--border-color);
         }
+
+        .inventory-table tbody tr {
+            cursor: pointer;
+        }
         
         .inventory-table tr:nth-child(even) {
             background-color: var(--light-blue);
@@ -188,7 +186,51 @@ $result = $conn->query($sql);
         .inventory-table tr.selected {
             background-color: #d4edff;
         }
-        
+
+        /* Low-stock row highlight (Red) */
+        .inventory-table tr.low-stock,
+        .inventory-table tr:nth-child(even).low-stock,
+        .inventory-table tr.selected.low-stock {
+            background-color: #fde8e8 !important;
+        }
+
+        /* Near-expiry only row highlight (Yellow) */
+        .inventory-table tr.near-expiry:not(.low-stock),
+        .inventory-table tr:nth-child(even).near-expiry:not(.low-stock),
+        .inventory-table tr.selected.near-expiry:not(.low-stock) {
+            background-color: #fef9c3 !important;
+        }
+
+        /* Yellow pill badge for Expiry cell (stays visible even when row is red for low stock) */
+        .expiry-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: #fef08a;
+            color: #854d0e;
+            border: 1px solid #facc15;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .expiry-badge.expired-badge {
+            background-color: #fde047;
+            color: #713f12;
+            border-color: #eab308;
+        }
+
+        .low-stock-icon {
+            color: var(--delete-color);
+            margin-right: 5px;
+            font-size: 15px;
+        }
+
+        .inventory-table tr.low-stock .quantity-cell {
+            color: var(--delete-color);
+        }
+
         .checkbox {
             width: 18px;
             height: 18px;
@@ -201,11 +243,6 @@ $result = $conn->query($sql);
             color: var(--primary-color);
             text-align: center;
         }
-
-        .quantity-low {
-         color: #e74c3c !important;
-        }
-
         
         .info-icon {
             color: var(--primary-color);
@@ -215,6 +252,78 @@ $result = $conn->query($sql);
         
         .responsive-table {
             overflow-x: auto;
+        }
+
+        /* Email-style Pagination Footer */
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background-color: var(--header-bg);
+            border-top: 1px solid var(--border-color);
+            font-size: 14px;
+            color: #555;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            color: #333;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background-color: var(--light-blue);
+            border-color: var(--primary-color);
+        }
+
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-ellipsis {
+            padding: 0 4px;
+            color: #888;
+        }
+
+        .page-jump {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 8px;
+        }
+
+        .page-jump input {
+            width: 60px;
+            height: 32px;
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            text-align: center;
+            font-size: 13px;
         }
         
         @media (max-width: 768px) {
@@ -227,8 +336,8 @@ $result = $conn->query($sql);
             }
             
             .btn {
-                padding: 6px 12px;
-                font-size: 14px;
+                padding: 6px 10px;
+                font-size: 13px;
             }
             
             .inventory-table th, 
@@ -267,6 +376,7 @@ $result = $conn->query($sql);
             background-color: rgba(0, 0, 0, 0.5);
             justify-content: center;
             align-items: center;
+            z-index: 1000;
         }
 
         .modal-content {
@@ -294,7 +404,9 @@ $result = $conn->query($sql);
             font-weight: 500;
         }
 
-        .modal-body input {
+        .modal-body input[type="text"],
+        .modal-body input[type="date"],
+        .modal-body input[type="number"] {
             padding: 8px;
             border: 1px solid var(--border-color);
             border-radius: 5px;
@@ -305,7 +417,7 @@ $result = $conn->query($sql);
             display: flex;
             justify-content: flex-end;
             gap: 10px;
-            margin-top: 10px;
+            margin-top: 12px;
         }
 
         .modal-footer button {
@@ -326,6 +438,17 @@ $result = $conn->query($sql);
             color: white;
         }
 
+        /* Item Log entries */
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px dashed #e0e0e0;
+            line-height: 1.4;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
         /* Delete modal styles */
         .modal-delete {
             display: none;
@@ -337,6 +460,7 @@ $result = $conn->query($sql);
             background-color: rgba(0, 0, 0, 0.5);
             justify-content: center;
             align-items: center;
+            z-index: 1000;
         }
 
         .modal-delete-content {
@@ -357,18 +481,6 @@ $result = $conn->query($sql);
             display: flex;
             flex-direction: column;
             gap: 10px;
-        }
-
-        .modal-delete-body label {
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .modal-delete-body input {
-            padding: 8px;
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            width: 100%;
         }
 
         .modal-delete-footer {
@@ -392,36 +504,113 @@ $result = $conn->query($sql);
         }
 
         .btn-confirm-delete {
-            background-color: #e74c3c;
+            background-color: var(--delete-color);
             color: white;
         }
-        
-        /* Sort dropdown menu */
+
+        /* Edit modal styles */
+        .modal-edit {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-edit-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-edit-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .modal-edit-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-edit-body label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .modal-edit-body input {
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            width: 100%;
+        }
+
+        .modal-edit-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .modal-edit-footer button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-cancel-edit {
+            background-color: #ccc;
+            color: #333;
+        }
+
+        .btn-save-edit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Sort dropdown */
+        .sort-container {
+            position: relative;
+            display: inline-block;
+        }
+
         .sort-dropdown {
             display: none;
             position: absolute;
             top: 100%;
             left: 0;
-            background-color: white;
+            background-color: #f9f9f9;
             min-width: 160px;
+            max-height: 300px;
+            overflow-y: auto;
             box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
             z-index: 1000;
             border-radius: 5px;
-            overflow: hidden;
         }
-        
+
         .sort-dropdown a {
             color: black;
             padding: 12px 16px;
             text-decoration: none;
             display: block;
-            font-size: 14px;
+            cursor: pointer;
         }
-        
+
         .sort-dropdown a:hover {
             background-color: #f1f1f1;
         }
-        
+
         .show {
             display: block;
         }
@@ -431,25 +620,25 @@ $result = $conn->query($sql);
     <div class="container">
         <header>
             <div class="logo">
-                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjMDA5OWNjIiBkPSJNMjU2IDhDMTE5LjA0MyA4IDggMTE5LjA4MyA4IDI1NmMwIDEzNi45OTcgMTExLjA0MyAyNDggMjQ4IDI0OHMyNDgtMTExLjAwMyAyNDgtMjQ4QzUwNCAxMTkuMDgzIDM5Mi45NTcgOCAyNTYgOHptMCA0NThjLTExMC41MzIgMC0yMDAtODkuNDMxLTIwMC0yMDAgMC0xMTAuNDk1IDg5LjQ3Mi0yMDAgMjAwLTIwMCAxMTAuNDkgMCAyMDAgODkuNDcxIDIwMCAyMDAgMCAxMTAuNTMtODkuNDMxIDIwMC0yMDAgMjAwem0xMDcuMjQ0LTM2Ny4yNTRsLTMwLjUzNiAyMDQuMjA0Yy0xLjU2NSAxMC40MDQtMTAuNDA0IDE4LjE4MS0yMC45MjcgMTguMzgxaC0xMDMuNTZjLTEwLjUyMyAwLTE5LjM2Mi03Ljc3Ny0yMC45MjctMTguMTgxTDE1Ni43NTYgOTguNzQ2Yy0yLjg4MS0xOS4yMDYgMTEuOTM2LTM2Ljc0NiAzMS4yMTctMzYuNzQ2aDEzOC4wNTRjMTkuMjgxIDAgMzQuMDk4IDE3LjU0IDMxLjIxNyAzNi43NDZ6TTI1NiAyNzJjLTIyLjA5NiAwLTQwIDE3Ljk0NC00MCA0MHMxNy45MDQgNDAgNDAgNDAgNDAtMTcuOTQ0IDQwLTQwLTE3LjkwNC00MC00MC00MHoiLz48L3N2Zz4=" alt="MediStock Logo">
-                <h1>MediStock | USC Clinic Inventory System</h1>
+                <img src="images/meditracker-logo.png" alt="MediTracker Logo">
+                <h1>USC Clinic Inventory System</h1>
             </div>
             <div class="search-bar">
                 <i class="fas fa-search"></i>
                 <input type="text" id="searchInput" placeholder="Search...">
             </div>
             <div class="action-buttons">
-                <div style="position: relative;">
+                <div class="sort-container">
                     <button class="btn btn-sort" id="sortBtn">
                         <i class="fas fa-sort"></i> Sort
                     </button>
                     <div id="sortDropdown" class="sort-dropdown">
-                        <a href="?sort=name&dir=ASC">Name (A-Z)</a>
-                        <a href="?sort=name&dir=DESC">Name (Z-A)</a>
-                        <a href="?sort=expiry_date&dir=ASC">Expiry (Oldest)</a>
-                        <a href="?sort=expiry_date&dir=DESC">Expiry (Newest)</a>
-                        <a href="?sort=quantity&dir=DESC">Quantity (High-Low)</a>
-                        <a href="?sort=quantity&dir=ASC">Quantity (Low-High)</a>
+                        <a href="#" data-column="name" data-order="asc">Name (A-Z)</a>
+                        <a href="#" data-column="name" data-order="desc">Name (Z-A)</a>
+                        <a href="#" data-column="expiry_date" data-order="asc">Expiry (Earliest)</a>
+                        <a href="#" data-column="expiry_date" data-order="desc">Expiry (Latest)</a>
+                        <a href="#" data-column="quantity" data-order="asc">Quantity (Low-High)</a>
+                        <a href="#" data-column="quantity" data-order="desc">Quantity (High-Low)</a>
                     </div>
                 </div>
                 <button class="btn btn-add" id="addBtn">
@@ -458,14 +647,14 @@ $result = $conn->query($sql);
                 <button class="btn btn-edit" id="editBtn">
                     <i class="fas fa-edit"></i> Edit
                 </button>
-                <button class="btn btn-export">
-                    <i class="fas fa-share-square"></i>
+                <button class="btn btn-print" id="printBtn" title="Print Alert Report">
+                    <i class="fas fa-print"></i> Print
                 </button>
                 <button class="btn btn-delete" id="deleteBtn">
-                    <i class="fas fa-trash"></i> Delete
+                    <i class="fas fa-trash"></i>
                 </button>
                 <button class="btn btn-exit" id="exitBtn">
-                    <i class="fas fa-sign-out-alt"></i> Exit
+                    <i class="fas fa-sign-out-alt"></i>
                 </button>
             </div>
         </header>
@@ -475,38 +664,24 @@ $result = $conn->query($sql);
                 <thead>
                     <tr>
                         <th style="width: 40px;"></th>
-                        <th><a href="?sort=name&dir=<?php echo ($orderBy == 'name' && $orderDirection == 'ASC') ? 'DESC' : 'ASC'; ?>">Product <i class="fas fa-sort<?php echo ($orderBy == 'name') ? ($orderDirection == 'ASC' ? '-up' : '-down') : ''; ?>"></i></a></th>
-                        <th><a href="?sort=unique_id&dir=<?php echo ($orderBy == 'unique_id' && $orderDirection == 'ASC') ? 'DESC' : 'ASC'; ?>">ID <i class="fas fa-sort<?php echo ($orderBy == 'unique_id') ? ($orderDirection == 'ASC' ? '-up' : '-down') : ''; ?>"></i></a></th>
-                        <th><a href="?sort=form&dir=<?php echo ($orderBy == 'form' && $orderDirection == 'ASC') ? 'DESC' : 'ASC'; ?>">Form <i class="fas fa-sort<?php echo ($orderBy == 'form') ? ($orderDirection == 'ASC' ? '-up' : '-down') : ''; ?>"></i></a></th>
-                        <th><a href="?sort=expiry_date&dir=<?php echo ($orderBy == 'expiry_date' && $orderDirection == 'ASC') ? 'DESC' : 'ASC'; ?>">Expiry <i class="fas fa-sort<?php echo ($orderBy == 'expiry_date') ? ($orderDirection == 'ASC' ? '-up' : '-down') : ''; ?>"></i></a></th>
-                        <th><a href="?sort=location&dir=<?php echo ($orderBy == 'location' && $orderDirection == 'ASC') ? 'DESC' : 'ASC'; ?>">Location <i class="fas fa-sort<?php echo ($orderBy == 'location') ? ($orderDirection == 'ASC' ? '-up' : '-down') : ''; ?>"></i></a></th>
-                        <th><a href="?sort=quantity&dir=<?php echo ($orderBy == 'quantity' && $orderDirection == 'ASC') ? 'DESC' : 'ASC'; ?>">Quantity <i class="fas fa-sort<?php echo ($orderBy == 'quantity') ? ($orderDirection == 'ASC' ? '-up' : '-down') : ''; ?>"></i></a></th>
+                        <th data-column="name">Product <i class="fas fa-sort"></i></th>
+                        <th data-column="unique_id">ID <i class="fas fa-sort"></i></th>
+                        <th data-column="form">Form <i class="fas fa-sort"></i></th>
+                        <th data-column="expiry_date">Expiry <i class="fas fa-sort"></i></th>
+                        <th data-column="location">Location <i class="fas fa-sort"></i></th>
+                        <th data-column="quantity">Quantity <i class="fas fa-sort"></i></th>
                         <th>Remarks</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <?php
-                    if ($result && $result->num_rows > 0) {
-                        while($row = $result->fetch_assoc()) {
-                            echo "<tr data-id='" . $row['id'] . "'>";
-                            echo "<td><input type='checkbox' class='checkbox'></td>";
-                            echo "<td>" . $row['name'] . "</td>";
-                            echo "<td>" . $row['unique_id'] . "</td>";
-                            echo "<td>" . $row['form'] . "</td>";
-                            echo "<td>" . date('m/d/Y', strtotime($row['expiry_date'])) . "</td>";
-                            echo "<td>" . $row['location'] . "</td>";
-                            $quantityClass = ((float)$row['quantity'] < 10) ? 'quantity-cell quantity-low' : 'quantity-cell';
-
-echo "<td class='" . $quantityClass . "'>" . htmlspecialchars($row['quantity']) . "</td>";
-                            echo "<td><i class='fas fa-info-circle info-icon' data-remarks='" . htmlspecialchars($row['remarks'], ENT_QUOTES) . "'></i></td>";
-                            echo "</tr>";
-                        }
-                    } else {
-                        echo "<tr><td colspan='8' style='text-align: center;'>No items found</td></tr>";
-                    }
-                    ?>
+                <tbody id="inventoryTableBody">
+                    <!-- Table data loaded dynamically via fetch_items.php -->
                 </tbody>
             </table>
+        </div>
+
+        <div class="pagination-bar" id="paginationBar">
+            <div class="pagination-info" id="paginationInfo">0–0 of 0</div>
+            <div class="pagination-controls" id="paginationControls"></div>
         </div>
     </div>
 
@@ -514,58 +689,54 @@ echo "<td class='" . $quantityClass . "'>" . htmlspecialchars($row['quantity']) 
     <div class="modal" id="addItemModal">
         <div class="modal-content">
             <div class="modal-header">Add New Item</div>
-            <form id="addForm" method="post" action="add_item.php">
-                <div class="modal-body">
-                    <label for="product">Product</label>
-                    <input type="text" id="product" name="product" placeholder="Enter product name" required>
-                    <label for="productId">ID</label>
-                    <input type="text" id="productId" name="productId" placeholder="Enter product ID" required>
-                    <label for="form">Form</label>
-                    <input type="text" id="form" name="form" placeholder="Enter form (e.g., 50 mg Tablet)" required>
-                    <label for="expiry">Expiry</label>
-                    <input type="date" id="expiry" name="expiry" required>
-                    <label for="location">Location</label>
-                    <input type="text" id="location" name="location" placeholder="Enter location" required>
-                    <label for="quantity">Quantity</label>
-                    <input type="number" id="quantity" name="quantity" step="0.01" placeholder="Enter quantity" required>
-                    <label for="remarks">Remarks</label>
-                    <input type="text" id="remarks" name="remarks" placeholder="Enter remarks">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancel" id="cancelAdd">Cancel</button>
-                    <button type="submit" class="btn-save">Save</button>
-                </div>
-            </form>
+            <div class="modal-body">
+                <label for="product">Product</label>
+                <input type="text" id="product" placeholder="Enter product name">
+                <label for="productId">ID</label>
+                <input type="text" id="productId" placeholder="Enter product ID">
+                <label for="form">Form</label>
+                <input type="text" id="form" placeholder="Enter form (e.g., 50 mg Tablet)">
+                <label for="expiry">Expiry</label>
+                <input type="date" id="expiry">
+                <label for="location">Location</label>
+                <input type="text" id="location" placeholder="Enter location">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" step="any" min="0" placeholder="Enter quantity">
+                <label for="remarks">Remarks</label>
+                <input type="text" id="remarks" placeholder="Enter remarks">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelAdd">Cancel</button>
+                <button class="btn-save" id="saveAdd">Save</button>
+            </div>
         </div>
     </div>
 
     <!-- Modal for editing an item -->
-    <div class="modal" id="editItemModal">
-        <div class="modal-content">
-            <div class="modal-header">Edit Item</div>
-            <form id="editForm" method="post" action="edit_item.php">
-                <div class="modal-body">
-                    <input type="hidden" id="edit-id" name="id">
-                    <label for="edit-product">Product</label>
-                    <input type="text" id="edit-product" name="product" placeholder="Enter product name" required>
-                    <label for="edit-productId">ID</label>
-                    <input type="text" id="edit-productId" name="productId" placeholder="Enter product ID" required>
-                    <label for="edit-form">Form</label>
-                    <input type="text" id="edit-form" name="form" placeholder="Enter form (e.g., 50 mg Tablet)" required>
-                    <label for="edit-expiry">Expiry</label>
-                    <input type="date" id="edit-expiry" name="expiry" required>
-                    <label for="edit-location">Location</label>
-                    <input type="text" id="edit-location" name="location" placeholder="Enter location" required>
-                    <label for="edit-quantity">Quantity</label>
-                    <input type="number" id="edit-quantity" name="quantity" step="0.01" placeholder="Enter quantity" required>
-                    <label for="edit-remarks">Remarks</label>
-                    <input type="text" id="edit-remarks" name="remarks" placeholder="Enter remarks">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancel" id="cancelEdit">Cancel</button>
-                    <button type="submit" class="btn-save">Save Changes</button>
-                </div>
-            </form>
+    <div class="modal-edit" id="editItemModal">
+        <div class="modal-edit-content">
+            <div class="modal-edit-header">Edit Item</div>
+            <div class="modal-edit-body">
+                <input type="hidden" id="editId">
+                <label for="editProduct">Product</label>
+                <input type="text" id="editProduct" placeholder="Enter product name">
+                <label for="editProductId">ID</label>
+                <input type="text" id="editProductId" placeholder="Enter product ID">
+                <label for="editForm">Form</label>
+                <input type="text" id="editForm" placeholder="Enter form (e.g., 50 mg Tablet)">
+                <label for="editExpiry">Expiry</label>
+                <input type="date" id="editExpiry">
+                <label for="editLocation">Location</label>
+                <input type="text" id="editLocation" placeholder="Enter location">
+                <label for="editQuantity">Quantity</label>
+                <input type="number" id="editQuantity" step="any" min="0" placeholder="Enter quantity">
+                <label for="editRemarks">Remarks</label>
+                <input type="text" id="editRemarks" placeholder="Enter remarks">
+            </div>
+            <div class="modal-edit-footer">
+                <button class="btn-cancel-edit" id="cancelEdit">Cancel</button>
+                <button class="btn-save-edit" id="saveEdit">Save</button>
+            </div>
         </div>
     </div>
 
@@ -575,9 +746,6 @@ echo "<td class='" . $quantityClass . "'>" . htmlspecialchars($row['quantity']) 
             <div class="modal-delete-header">Delete Selected Items</div>
             <div class="modal-delete-body">
                 <p id="deleteItemsList">Are you sure you want to delete the following items?</p>
-                <form id="deleteForm" method="post">
-                    <input type="hidden" id="deleteIds" name="productId">
-                </form>
             </div>
             <div class="modal-delete-footer">
                 <button class="btn-cancel-delete" id="cancelDelete">Cancel</button>
@@ -586,238 +754,563 @@ echo "<td class='" . $quantityClass . "'>" . htmlspecialchars($row['quantity']) 
         </div>
     </div>
 
+    <!-- Modal for viewing item activity logs -->
+    <div class="modal" id="itemLogModal">
+        <div class="modal-content" style="width: 550px; max-width: 95%;">
+            <div class="modal-header" id="logModalTitle">ITEM LOG</div>
+            <div class="modal-body" id="logModalBody" style="max-height: 320px; overflow-y: auto; font-family: monospace; font-size: 13px; background: #f8f9fa; padding: 12px; border-radius: 5px; border: 1px solid #ddd;">
+                Loading logs...
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="closeLogModal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for selecting Print / PDF Report options -->
+    <div class="modal" id="printOptionsModal">
+        <div class="modal-content" style="width: 390px; max-width: 92%;">
+            <div class="modal-header">Select Report Filters</div>
+            <div class="modal-body" style="padding: 10px 0; font-size: 15px;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="chkPrintLowStock" checked style="width: 18px; height: 18px;">
+                    <span>Low stock (Quantity < 10)</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="chkPrintNearExpiry" style="width: 18px; height: 18px;">
+                    <span>Near expiry (Within 7 days / expired)</span>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelPrintBtn">CANCEL</button>
+                <button class="btn-save" id="confirmPrintBtn">PRINT</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Toggle sort dropdown
-        document.getElementById('sortBtn').addEventListener('click', function() {
-            document.getElementById('sortDropdown').classList.toggle('show');
-        });
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentSortColumn = 'name';
+        let currentSortOrder = 'asc';
+        let currentSearchTerm = '';
 
-        // Close the dropdown if clicked outside
-        window.addEventListener('click', function(event) {
-            if (!event.target.matches('.btn-sort') && !event.target.matches('.btn-sort *')) {
-                const dropdown = document.getElementById('sortDropdown');
-                if (dropdown.classList.contains('show')) {
-                    dropdown.classList.remove('show');
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInventoryData(1);
+            
+            document.getElementById('sortBtn').addEventListener('click', toggleSortDropdown);
+            document.getElementById('addBtn').addEventListener('click', showAddModal);
+            document.getElementById('editBtn').addEventListener('click', showEditModal);
+            document.getElementById('printBtn').addEventListener('click', function() {
+                document.getElementById('printOptionsModal').style.display = 'flex';
+            });
+            document.getElementById('deleteBtn').addEventListener('click', showDeleteModal);
+            document.getElementById('exitBtn').addEventListener('click', exitApplication);
+            
+            document.getElementById('cancelAdd').addEventListener('click', hideAddModal);
+            document.getElementById('saveAdd').addEventListener('click', saveNewItem);
+            document.getElementById('cancelEdit').addEventListener('click', hideEditModal);
+            document.getElementById('saveEdit').addEventListener('click', saveEditedItem);
+            document.getElementById('cancelDelete').addEventListener('click', hideDeleteModal);
+            document.getElementById('confirmDelete').addEventListener('click', deleteSelectedItems);
+            document.getElementById('closeLogModal').addEventListener('click', function() {
+                document.getElementById('itemLogModal').style.display = 'none';
+            });
+
+            document.getElementById('cancelPrintBtn').addEventListener('click', function() {
+                document.getElementById('printOptionsModal').style.display = 'none';
+            });
+
+            document.getElementById('confirmPrintBtn').addEventListener('click', function() {
+                const lowStock = document.getElementById('chkPrintLowStock').checked;
+                const nearExpiry = document.getElementById('chkPrintNearExpiry').checked;
+
+                if (!lowStock && !nearExpiry) {
+                    alert('Please select at least one report option.');
+                    return;
                 }
-            }
-        });
 
-        // Add interactivity to checkboxes
-        document.querySelectorAll('.checkbox').forEach(checkbox => {
-            checkbox.addEventListener('change', function() {
-                const row = this.closest('tr');
-                if (this.checked) {
-                    row.classList.add('selected');
-                } else {
-                    row.classList.remove('selected');
+                document.getElementById('printOptionsModal').style.display = 'none';
+                const params = new URLSearchParams({
+                    low_stock: lowStock ? '1' : '0',
+                    near_expiry: nearExpiry ? '1' : '0'
+                });
+                window.open(`print_report.php?${params.toString()}`, '_blank');
+            });
+            
+            document.getElementById('searchInput').addEventListener('input', searchItems);
+            
+            document.querySelectorAll('#sortDropdown a').forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const column = this.getAttribute('data-column');
+                    const order = this.getAttribute('data-order');
+                    sortTable(column, order);
+                    document.getElementById('sortDropdown').classList.remove('show');
+                });
+            });
+            
+            document.querySelectorAll('.inventory-table th[data-column]').forEach(header => {
+                header.addEventListener('click', function() {
+                    const column = this.getAttribute('data-column');
+                    const currentOrder = this.getAttribute('data-order') || 'asc';
+                    const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+                    
+                    document.querySelectorAll('.inventory-table th[data-column]').forEach(h => {
+                        h.setAttribute('data-order', '');
+                        h.querySelector('i').className = 'fas fa-sort';
+                    });
+                    
+                    this.setAttribute('data-order', newOrder);
+                    this.querySelector('i').className = newOrder === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
+                    
+                    sortTable(column, newOrder);
+                });
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (!event.target.matches('.btn-sort') && !event.target.matches('.fa-sort')) {
+                    const dropdown = document.getElementById('sortDropdown');
+                    if (dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                    }
                 }
             });
         });
+        
+        function loadInventoryData(page = 1) {
+            currentPage = page;
+            const url = `fetch_items.php?page=${encodeURIComponent(currentPage)}&sort=${encodeURIComponent(currentSortColumn)}&order=${encodeURIComponent(currentSortOrder)}&searchTerm=${encodeURIComponent(currentSearchTerm)}`;
 
-        // Add interactivity to add button
-        document.getElementById('addBtn').addEventListener('click', function() {
-    document.getElementById('addItemModal').style.display = 'flex';
-});
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        document.getElementById('inventoryTableBody').innerHTML = data.html;
+                        currentPage = data.currentPage;
+                        totalPages = data.totalPages;
 
-// Close add modal on cancel
-document.getElementById('cancelAdd').addEventListener('click', function() {
-    document.getElementById('addItemModal').style.display = 'none';
-});
-
-// Handle form submission for adding items
-document.getElementById('addForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(this);
-    
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', 'add_item.php', true);
-    
-    xhr.onload = function() {
-        if (xhr.status === 200) {
-            if (xhr.responseText.includes('Error')) {
-                alert(xhr.responseText);
-            } else {
-                // Check if the response contains an alert script
-                if (xhr.responseText.includes('<script>alert')) {
-                    // Extract the alert message
-                    const alertMatch = xhr.responseText.match(/<script>alert$$'(.*?)'$$;<\/script>/);
-                    if (alertMatch && alertMatch[1]) {
-                        alert(alertMatch[1]);
+                        attachCheckboxListeners();
+                        highlightAlertRows();
+                        renderPagination(data.totalItems, data.currentPage, data.totalPages, data.limit);
+                    } catch (e) {
+                        document.getElementById('inventoryTableBody').innerHTML = xhr.responseText;
+                        attachCheckboxListeners();
+                        highlightAlertRows();
                     }
-                    
-                    // Reload the page to show the updated inventory
-                    window.location.reload();
                 } else {
-                    // Hide the modal and reload the page
-                    document.getElementById('addItemModal').style.display = 'none';
-                    window.location.reload();
+                    alert('Error loading inventory data.');
                 }
-            }
-        } else {
-            alert('Error adding item.');
+            };
+            
+            xhr.onerror = function() {
+                alert('Error loading inventory data. Please check your connection.');
+            };
+            
+            xhr.send();
         }
-    };
-    
-    xhr.onerror = function() {
-        alert('Error adding item. Please check your connection.');
-    };
-    
-    xhr.send(formData);
-});
 
-        // Add interactivity to edit button
-        document.getElementById('editBtn').addEventListener('click', function() {
+        function renderPagination(totalItems, page, pages, limit) {
+            const infoEl = document.getElementById('paginationInfo');
+            const controlsEl = document.getElementById('paginationControls');
+
+            if (totalItems === 0) {
+                infoEl.textContent = '0–0 of 0';
+                controlsEl.innerHTML = '';
+                return;
+            }
+
+            const start = (page - 1) * limit + 1;
+            const end = Math.min(page * limit, totalItems);
+            infoEl.textContent = `${start.toLocaleString()}–${end.toLocaleString()} of ${totalItems.toLocaleString()}`;
+
+            let html = `<button class="page-btn" id="prevPageBtn" ${page <= 1 ? 'disabled' : ''} title="Previous page"><i class="fas fa-chevron-left"></i></button>`;
+
+            const pageNumbers = new Set([1, pages]);
+            for (let i = Math.max(1, page - 2); i <= Math.min(pages, page + 2); i++) {
+                pageNumbers.add(i);
+            }
+            const sortedPages = Array.from(pageNumbers).sort((a, b) => a - b);
+
+            let lastPage = 0;
+            sortedPages.forEach(p => {
+                if (lastPage && p - lastPage > 1) {
+                    html += `<span class="page-ellipsis">...</span>`;
+                }
+                html += `<button class="page-btn ${p === page ? 'active' : ''}" data-page="${p}">${p}</button>`;
+                lastPage = p;
+            });
+
+            html += `<button class="page-btn" id="nextPageBtn" ${page >= pages ? 'disabled' : ''} title="Next page"><i class="fas fa-chevron-right"></i></button>`;
+
+            html += `
+                <div class="page-jump">
+                    <span>Go to:</span>
+                    <input type="number" id="pageJumpInput" min="1" max="${pages}" placeholder="${page}">
+                </div>
+            `;
+
+            controlsEl.innerHTML = html;
+
+            document.getElementById('prevPageBtn').addEventListener('click', () => {
+                if (currentPage > 1) loadInventoryData(currentPage - 1);
+            });
+
+            document.getElementById('nextPageBtn').addEventListener('click', () => {
+                if (currentPage < totalPages) loadInventoryData(currentPage + 1);
+            });
+
+            controlsEl.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetPage = parseInt(this.getAttribute('data-page'), 10);
+                    if (targetPage !== currentPage) {
+                        loadInventoryData(targetPage);
+                    }
+                });
+            });
+
+            const jumpInput = document.getElementById('pageJumpInput');
+            jumpInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    let targetPage = parseInt(this.value, 10);
+                    if (!Number.isNaN(targetPage)) {
+                        targetPage = Math.max(1, Math.min(totalPages, targetPage));
+                        loadInventoryData(targetPage);
+                    }
+                }
+            });
+        }
+        
+        function toggleSortDropdown() {
+            document.getElementById('sortDropdown').classList.toggle('show');
+        }
+        
+        function showAddModal() {
+            document.getElementById('addItemModal').style.display = 'flex';
+            document.querySelectorAll('#addItemModal input').forEach(input => {
+                input.value = '';
+            });
+        }
+        
+        function hideAddModal() {
+            document.getElementById('addItemModal').style.display = 'none';
+        }
+        
+        function saveNewItem() {
+            const product = document.getElementById('product').value;
+            const productId = document.getElementById('productId').value;
+            const form = document.getElementById('form').value;
+            const expiry = document.getElementById('expiry').value;
+            const location = document.getElementById('location').value;
+            const quantity = document.getElementById('quantity').value;
+            const remarks = document.getElementById('remarks').value;
+            
+            if (!product || !productId || !form || !expiry || !location || !quantity) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'add_item.php', true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    if (xhr.responseText.includes('Error')) {
+                        alert(xhr.responseText);
+                    } else {
+                        if (xhr.responseText.includes('<script>alert')) {
+                            const alertMatch = xhr.responseText.match(/<script>alert\('(.*?)'\);<\/script>/);
+                            if (alertMatch && alertMatch[1]) {
+                                alert(alertMatch[1]);
+                            }
+                        } else {
+                            alert('Item added successfully!');
+                        }
+                        hideAddModal();
+                        loadInventoryData(currentPage);
+                    }
+                } else {
+                    alert('Error adding item.');
+                }
+            };
+            
+            xhr.onerror = function() {
+                alert('Error adding item. Please check your connection.');
+            };
+            
+            xhr.send(`product=${encodeURIComponent(product)}&productId=${encodeURIComponent(productId)}&form=${encodeURIComponent(form)}&expiry=${encodeURIComponent(expiry)}&location=${encodeURIComponent(location)}&quantity=${encodeURIComponent(quantity)}&remarks=${encodeURIComponent(remarks)}`);
+        }
+        
+        function showEditModal() {
             const selectedRows = document.querySelectorAll('tr.selected');
+            
             if (selectedRows.length !== 1) {
                 alert('Please select exactly one item to edit.');
                 return;
             }
-
+            
             const row = selectedRows[0];
-            const id = row.getAttribute('data-id') || '';
+            const id = row.getAttribute('data-id');
             const product = row.cells[1].textContent.trim();
             const productId = row.cells[2].textContent.trim();
             const form = row.cells[3].textContent.trim();
-            
-            // Parse date from MM/DD/YYYY to YYYY-MM-DD for the input field
-            let expiry = row.cells[4].textContent.trim();
-            const dateParts = expiry.split('/');
-            if (dateParts.length === 3) {
-                expiry = `${dateParts[2]}-${dateParts[0].padStart(2, '0')}-${dateParts[1].padStart(2, '0')}`;
-            }
-            
+            const expiry = formatDateForInput(row.cells[4].textContent.trim());
             const location = row.cells[5].textContent.trim();
             const quantity = row.cells[6].textContent.trim();
             const remarks = row.querySelector('.info-icon').getAttribute('data-remarks') || '';
-
-            // Populate the edit form
-            document.getElementById('edit-id').value = id;
-            document.getElementById('edit-product').value = product;
-            document.getElementById('edit-productId').value = productId;
-            document.getElementById('edit-form').value = form;
-            document.getElementById('edit-expiry').value = expiry;
-            document.getElementById('edit-location').value = location;
-            document.getElementById('edit-quantity').value = quantity;
-            document.getElementById('edit-remarks').value = remarks;
-
-            // Show the edit modal
+            
+            document.getElementById('editId').value = id;
+            document.getElementById('editProduct').value = product;
+            document.getElementById('editProductId').value = productId;
+            document.getElementById('editForm').value = form;
+            document.getElementById('editExpiry').value = expiry;
+            document.getElementById('editLocation').value = location;
+            document.getElementById('editQuantity').value = quantity;
+            document.getElementById('editRemarks').value = remarks;
+            
             document.getElementById('editItemModal').style.display = 'flex';
-        });
-
-        // Close edit modal on cancel
-        document.getElementById('cancelEdit').addEventListener('click', function() {
+        }
+        
+        function hideEditModal() {
             document.getElementById('editItemModal').style.display = 'none';
-        });
+        }
+        
+        function saveEditedItem() {
+            const id = document.getElementById('editId').value;
+            const product = document.getElementById('editProduct').value;
+            const productId = document.getElementById('editProductId').value;
+            const form = document.getElementById('editForm').value;
+            const expiry = document.getElementById('editExpiry').value;
+            const location = document.getElementById('editLocation').value;
+            const quantity = document.getElementById('editQuantity').value;
+            const remarks = document.getElementById('editRemarks').value;
+            
+            if (!product || !productId || !form || !expiry || !location || !quantity) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'edit_item.php', true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    if (xhr.responseText.includes('Error')) {
+                        alert(xhr.responseText);
+                    } else {
+                        hideEditModal();
+                        loadInventoryData(currentPage);
+                        alert('Item updated successfully!');
+                    }
+                } else {
+                    alert('Error updating item.');
+                }
+            };
+            
+            xhr.onerror = function() {
+                alert('Error updating item. Please check your connection.');
+            };
+            
+            xhr.send(`id=${encodeURIComponent(id)}&product=${encodeURIComponent(product)}&productId=${encodeURIComponent(productId)}&form=${encodeURIComponent(form)}&expiry=${encodeURIComponent(expiry)}&location=${encodeURIComponent(location)}&quantity=${encodeURIComponent(quantity)}&remarks=${encodeURIComponent(remarks)}`);
+        }
+        
+        // Highlight both Low Stock (<10) and Near Expiry (<=7 days / past-due) rows
+        function highlightAlertRows() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const sevenDaysFromNow = new Date(today);
+            sevenDaysFromNow.setDate(today.getDate() + 7);
 
-        // Add interactivity to delete button
-        document.getElementById('deleteBtn').addEventListener('click', function() {
+            document.querySelectorAll('#inventoryTableBody tr').forEach(row => {
+                const expiryCell = row.cells[4];
+                const qtyCell = row.cells[6];
+                if (!expiryCell || !qtyCell) return;
+
+                const qty = parseFloat(qtyCell.textContent.trim());
+                const expiryText = expiryCell.textContent.trim();
+                const expiryDate = expiryText ? new Date(expiryText) : null;
+
+                const isLowStock = !Number.isNaN(qty) && qty < 10;
+                const isNearExpiry = expiryDate && !Number.isNaN(expiryDate.getTime()) && expiryDate <= sevenDaysFromNow;
+                const isExpired = expiryDate && !Number.isNaN(expiryDate.getTime()) && expiryDate < today;
+
+                if (isLowStock) {
+                    row.classList.add('low-stock');
+                    if (!qtyCell.querySelector('.low-stock-icon')) {
+                        qtyCell.innerHTML = `<i class="fas fa-exclamation-triangle low-stock-icon" title="Low Stock"></i> ${qtyCell.textContent.trim()}`;
+                    }
+                } else {
+                    row.classList.remove('low-stock');
+                    const existingIcon = qtyCell.querySelector('.low-stock-icon');
+                    if (existingIcon) existingIcon.remove();
+                }
+
+                if (isNearExpiry) {
+                    row.classList.add('near-expiry');
+                    if (!expiryCell.querySelector('.expiry-badge')) {
+                        expiryCell.innerHTML = `<span class="expiry-badge ${isExpired ? 'expired-badge' : ''}"><i class="fas fa-clock"></i> ${expiryText}</span>`;
+                    }
+                } else {
+                    row.classList.remove('near-expiry');
+                }
+            });
+        }
+
+        function showDeleteModal() {
             const selectedRows = document.querySelectorAll('tr.selected');
+            
             if (selectedRows.length === 0) {
                 alert('Please select at least one item to delete.');
                 return;
             }
-
+            
             const deleteItemsList = document.getElementById('deleteItemsList');
             deleteItemsList.innerHTML = 'Are you sure you want to delete the following items?<ul>';
             
-            const selectedIds = [];
             selectedRows.forEach(row => {
                 const productName = row.cells[1].textContent;
                 const productId = row.cells[2].textContent;
-                deleteItemsList.innerHTML += `<li>${productName} (ID: ${productId})</li>`;
-                selectedIds.push(productId);
+                deleteItemsList.innerHTML += `<li>${productName} (${productId})</li>`;
             });
-            deleteItemsList.innerHTML += '</ul>';
             
-            // Store the selected IDs in the hidden input
-            document.getElementById('deleteIds').value = selectedIds.join(',');
-
-            // Show the delete modal
+            deleteItemsList.innerHTML += '</ul>';
             document.getElementById('deleteItemModal').style.display = 'flex';
-        });
-
-        // Close delete modal on cancel
-        document.getElementById('cancelDelete').addEventListener('click', function() {
+        }
+        
+        function hideDeleteModal() {
             document.getElementById('deleteItemModal').style.display = 'none';
-        });
-
-        // Confirm delete
-        document.getElementById('confirmDelete').addEventListener('click', function() {
+        }
+        
+        function deleteSelectedItems() {
             const selectedRows = document.querySelectorAll('tr.selected');
             let deletedCount = 0;
-            let totalToDelete = selectedRows.length;
+            let totalCount = selectedRows.length;
             
             selectedRows.forEach(row => {
                 const productId = row.cells[2].textContent.trim();
                 
                 const xhr = new XMLHttpRequest();
-                xhr.open("POST", "delete_item.php", true);
-                xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                xhr.open('POST', 'delete_item.php', true);
+                xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
                 
                 xhr.onload = function() {
-                    deletedCount++;
-                    
                     if (xhr.status === 200) {
-                        row.remove();
+                        deletedCount++;
+                        
+                        if (deletedCount === totalCount) {
+                            hideDeleteModal();
+                            loadInventoryData(currentPage);
+                            alert('Selected items deleted successfully!');
+                        }
                     } else {
-                        alert("Error deleting item: " + xhr.responseText);
+                        alert('Error deleting item.');
                     }
-                    
-                    if (deletedCount === totalToDelete) {
-                        alert("Selected items have been deleted successfully.");
-                    }
+                };
+                
+                xhr.onerror = function() {
+                    alert('Error deleting item. Please check your connection.');
                 };
                 
                 xhr.send(`productId=${encodeURIComponent(productId)}`);
             });
+        }
+        
+        function searchItems() {
+            currentSearchTerm = document.getElementById('searchInput').value.trim();
+            loadInventoryData(1);
+        }
+        
+        function sortTable(column, order) {
+            currentSortColumn = column;
+            currentSortOrder = order;
+            loadInventoryData(1);
             
-            document.getElementById('deleteItemModal').style.display = 'none';
-        });
+            document.querySelectorAll('.inventory-table th[data-column]').forEach(header => {
+                const headerColumn = header.getAttribute('data-column');
+                if (headerColumn === column) {
+                    header.setAttribute('data-order', order);
+                    header.querySelector('i').className = order === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
+                } else {
+                    header.setAttribute('data-order', '');
+                    header.querySelector('i').className = 'fas fa-sort';
+                }
+            });
+        }
+        
+        function attachCheckboxListeners() {
+            document.querySelectorAll('.inventory-table tbody tr').forEach(row => {
+                const checkbox = row.querySelector('.checkbox');
+                if (checkbox) {
+                    checkbox.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                    });
 
-        // Add interactivity to search
-        document.getElementById('searchInput').addEventListener('input', function() {
-            const searchTerm = this.value.toLowerCase();
-            
-            const xhr = new XMLHttpRequest();
-            xhr.open("GET", `search_item.php?searchTerm=${encodeURIComponent(searchTerm)}`, true);
-            xhr.onload = function() {
-                if (xhr.status === 200) {
-                    const tableBody = document.querySelector('.inventory-table tbody');
-                    tableBody.innerHTML = xhr.responseText;
-                    
-                    // Re-attach checkbox listeners
-                    document.querySelectorAll('.inventory-table tbody tr').forEach(row => {
-                        const checkbox = row.querySelector('.checkbox');
-                        if (checkbox) {
-                            checkbox.addEventListener('change', function() {
-                                if (this.checked) {
-                                    row.classList.add('selected');
-                                } else {
-                                    row.classList.remove('selected');
-                                }
-                            });
+                    checkbox.addEventListener('change', function() {
+                        if (this.checked) {
+                            row.classList.add('selected');
+                        } else {
+                            row.classList.remove('selected');
                         }
                     });
                 }
+
+                row.addEventListener('click', function() {
+                    const medicineId = this.getAttribute('data-id');
+                    const productName = this.cells[1] ? this.cells[1].textContent.trim() : '';
+                    if (medicineId) {
+                        showItemLogs(medicineId, productName);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.info-icon').forEach(icon => {
+                icon.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const remarks = this.getAttribute('data-remarks') || 'No additional information available.';
+                    alert(remarks);
+                });
+            });
+        }
+
+        function showItemLogs(medicineId, productName) {
+            document.getElementById('logModalTitle').textContent = productName.toUpperCase();
+            document.getElementById('logModalBody').innerHTML = 'Loading logs...';
+            document.getElementById('itemLogModal').style.display = 'flex';
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', `fetch_logs.php?id=${encodeURIComponent(medicineId)}`, true);
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    document.getElementById('logModalBody').innerHTML = xhr.responseText;
+                } else {
+                    document.getElementById('logModalBody').innerHTML = 'Error loading logs.';
+                }
+            };
+            xhr.onerror = function() {
+                document.getElementById('logModalBody').innerHTML = 'Error loading logs. Please check your connection.';
             };
             xhr.send();
-        });
-
-        // Add interactivity to info icons
-        document.querySelectorAll('.info-icon').forEach(icon => {
-            icon.addEventListener('click', function() {
-                const remarks = this.getAttribute('data-remarks') || 'No remarks available';
-                alert(remarks);
-            });
-        });
-
-        // Add exit button functionality
-        document.getElementById('exitBtn').addEventListener('click', function() {
+        }
+        
+        function formatDateForInput(dateString) {
+            if (!dateString) return '';
+            
+            const parts = dateString.split('/');
+            if (parts.length !== 3) return dateString;
+            
+            return `${parts[2]}-${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
+        }
+        
+        function exitApplication() {
             if (confirm('Are you sure you want to exit?')) {
-                window.location.href = 'login.php';
+                window.location.href = 'login.html';
             }
-        });
+        }
     </script>
 </body>
 </html>

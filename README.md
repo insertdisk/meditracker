@@ -7,20 +7,29 @@
   A Web-Based Medicine Inventory Management System
 </p>
 
+<p align="center">
+  v1.0
+</p>
+
 **Meditracker** is a web-based medicine inventory management system designed to help users organize and monitor medicine stocks. It allows administrators to manage medicine records, track quantities, and monitor expiration dates through a simple user interface.
 
-  <p align="center">
-  <img src="images/screenshot.png" alt="Meditracker Logo" width="1000">
+## v1.0 Demo Video
+[![Meditracker Demo](https://www.youtube.com/watch?v=wrczwglyYB4)](https://www.youtube.com/watch?v=wrczwglyYB4)
 
 
 ## Features
 
 - Admin login
-- View medicine inventory
+- Medicine inventory
 - Add, edit, and delete medicine records
+- Timestamped logging
 - Search for medicines
 - Low-stock indicators
 - Medicine expiration date tracking
+- PDF Generation for low-stock and expiring records
+
+  <p align="center">
+  <img src="images/screenshot.png" alt="Meditracker Logo" width="1000">
 
 ## Technologies Used
 

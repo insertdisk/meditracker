@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,17 +25,12 @@
     }
 
     /* BACKGROUND */
-
     body {
-      background:
-      
-        url("./images/usc.jpg");
-
+      background: url("./images/usc.jpg");
       background-size: cover;
       background-position: center center;
       background-repeat: no-repeat;
       background-attachment: fixed;
-
       min-height: 100vh;
       display: flex;
       justify-content: center;
@@ -45,7 +39,6 @@
     }
 
     /* OUTER WRAPPER */
-
     .login-wrapper {
       width: 100%;
       max-width: 1000px;
@@ -55,12 +48,10 @@
     }
 
     /* STANDALONE LOGO */
-
     .brand-header {
       width: 100%;
       text-align: center;
       margin-bottom: 28px;
-
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -73,7 +64,6 @@
       max-width: 90%;
       height: auto;
       object-fit: contain;
-
       filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
     }
 
@@ -83,49 +73,36 @@
       font-size: 18px;
       font-weight: 700;
       letter-spacing: 0.5px;
-
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
     /* MAIN GLASS CARD */
-
     .login-container {
       position: relative;
       display: flex;
       flex-wrap: wrap;
       width: 100%;
-
       border-radius: 28px;
       overflow: hidden;
-
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.65);
-
       backdrop-filter: blur(25px) saturate(180%);
       -webkit-backdrop-filter: blur(25px) saturate(180%);
-
       box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
     }
 
     /* LEFT INFORMATION PANEL */
-
     .left-panel {
       flex: 1 1 50%;
       min-width: 0;
-
       padding: 45px;
-
       display: flex;
       flex-direction: column;
       justify-content: center;
-
       color: white;
-
       background: rgba(0, 119, 190, 0.30);
-
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
-
       border-right: 1px solid rgba(255, 255, 255, 0.4);
     }
 
@@ -135,7 +112,6 @@
     }
 
     /* FEATURES */
-
     .features {
       margin-top: 35px;
     }
@@ -154,19 +130,14 @@
     }
 
     /* RIGHT LOGIN PANEL */
-
     .right-panel {
       flex: 1 1 50%;
       min-width: 0;
-
       padding: 45px;
-
       display: flex;
       flex-direction: column;
       justify-content: center;
-
       background: rgba(255, 255, 255, 0.30);
-
       backdrop-filter: blur(25px) saturate(180%);
       -webkit-backdrop-filter: blur(25px) saturate(180%);
     }
@@ -188,21 +159,18 @@
     }
 
     /* ERROR MESSAGE */
-
     .error-message {
       background-color: rgba(255, 235, 238, 0.95);
       color: #c62828;
-
       padding: 12px;
       border-radius: 10px;
       margin-bottom: 20px;
-
       text-align: center;
+      font-weight: 600;
       display: none;
     }
 
     /* FORM */
-
     .login-form {
       display: flex;
       flex-direction: column;
@@ -224,18 +192,13 @@
     .form-group input {
       width: 100%;
       padding: 14px 15px 14px 44px;
-
       border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 12px;
-
       font-size: 15px;
       color: var(--text-color);
-
       background: rgba(255, 255, 255, 0.45);
-
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-
       outline: none;
       transition: all 0.25s ease;
     }
@@ -243,7 +206,6 @@
     .form-group input:focus {
       border-color: var(--primary-color);
       background: rgba(255, 255, 255, 0.65);
-
       box-shadow: 0 0 0 3px rgba(0, 153, 204, 0.15);
     }
 
@@ -255,7 +217,6 @@
     }
 
     /* REMEMBER ME */
-
     .remember-me {
       display: flex;
       align-items: center;
@@ -273,21 +234,16 @@
     }
 
     /* LOGIN BUTTON */
-
     .login-btn {
       background: var(--primary-color);
       color: var(--white);
-
       border: 1px solid rgba(255, 255, 255, 0.35);
       padding: 14px;
-
       border-radius: 12px;
       font-size: 16px;
       font-weight: 700;
-
       cursor: pointer;
       transition: all 0.3s ease;
-
       box-shadow: 0 8px 20px rgba(0, 153, 204, 0.2);
     }
 
@@ -302,7 +258,6 @@
     }
 
     /* FOOTER */
-
     .footer {
       text-align: center;
       margin-top: 25px;
@@ -311,7 +266,6 @@
     }
 
     /* TABLET AND MOBILE */
-
     @media (max-width: 768px) {
       body {
         padding: 25px 15px;
@@ -360,7 +314,6 @@
     }
 
     /* SMALL MOBILE */
-
     @media (max-width: 480px) {
       body {
         padding: 12px;
@@ -387,7 +340,6 @@
         font-size: 22px;
       }
     }
-
   </style>
 </head>
 
@@ -396,26 +348,21 @@
   <div class="login-wrapper">
 
     <!-- STANDALONE LOGO OUTSIDE GLASS CARD -->
-
     <div class="brand-header">
       <img src="./images/meditracker-logo.png" alt="Meditracker Logo">
       <p>USC Clinic Inventory System</p>
     </div>
 
     <!-- GLASS LOGIN CARD -->
-
     <div class="login-container">
 
       <!-- LEFT INFORMATION PANEL -->
-
       <div class="left-panel">
-
         <p class="intro-text">
           Efficiently manage your medical inventory with our comprehensive tracking system.
         </p>
 
         <div class="features">
-
           <div class="feature">
             <i class="fas fa-check-circle"></i>
             <span>Track medicine inventory in real-time</span>
@@ -435,26 +382,21 @@
             <i class="fas fa-check-circle"></i>
             <span>Secure and user-friendly interface</span>
           </div>
-
         </div>
-
       </div>
 
       <!-- RIGHT LOGIN PANEL -->
-
       <div class="right-panel">
-
         <div class="login-header">
           <h2>Login to Your Account</h2>
           <p>Please enter your credentials to access the system</p>
         </div>
 
         <div class="error-message" id="errorMessage">
-          Invalid username or password
+          Invalid credentials.
         </div>
 
-        <form class="login-form" id="loginForm">
-
+        <form class="login-form" id="loginForm" method="post" action="javascript:void(0);">
           <div class="form-group">
             <label for="username">Username</label>
             <i class="fas fa-user"></i>
@@ -485,13 +427,11 @@
           </div>
 
           <button type="submit" class="login-btn">LOGIN</button>
-
         </form>
 
         <div class="footer">
-          <p>&copy; 2026 Meditracker - USC Clinic Inventory System</p>
+          <p>© 2026 Meditracker - USC Clinic Inventory System</p>
         </div>
-
       </div>
 
     </div>
@@ -499,58 +439,39 @@
   </div>
 
   <!-- AUTHENTICATION SCRIPT -->
-
   <script>
     document.getElementById('loginForm').addEventListener('submit', function(e) {
       e.preventDefault();
 
       const username = document.getElementById('username').value;
       const password = document.getElementById('password').value;
+      const errorBox = document.getElementById('errorMessage');
+      errorBox.style.display = 'none';
 
-      // Send login request to server
       const xhr = new XMLHttpRequest();
       xhr.open('POST', 'authenticate.php', true);
       xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
 
       xhr.onload = function() {
-        if (xhr.status === 200) {
-          try {
-            const response = JSON.parse(xhr.responseText);
+        try {
+          const response = JSON.parse(xhr.responseText);
 
-            if (response.success) {
-              // Redirect to inventory page on successful login
-              window.location.href = 'GUI.html';
-            } else {
-              // Show error message
-              document.getElementById('errorMessage').textContent =
-                response.message || 'Invalid username or password';
-
-              document.getElementById('errorMessage').style.display = 'block';
-            }
-          } catch (e) {
-            // If response is not JSON
-            if (xhr.responseText.includes('success')) {
-              window.location.href = 'GUI.html';
-            } else {
-              document.getElementById('errorMessage').textContent =
-                'Login failed. Please try again.';
-
-              document.getElementById('errorMessage').style.display = 'block';
-            }
+          if (response.success) {
+            window.location.href = response.redirect || 'inventory.php';
+          } else {
+            errorBox.textContent = response.message || 'Invalid credentials.';
+            errorBox.style.display = 'block';
           }
-        } else {
-          document.getElementById('errorMessage').textContent =
-            'Server error. Please try again later.';
-
-          document.getElementById('errorMessage').style.display = 'block';
+        } catch (err) {
+          console.error('Raw response from authenticate.php:', xhr.responseText);
+          errorBox.textContent = 'Invalid credentials.';
+          errorBox.style.display = 'block';
         }
       };
 
       xhr.onerror = function() {
-        document.getElementById('errorMessage').textContent =
-          'Network error. Please check your connection.';
-
-        document.getElementById('errorMessage').style.display = 'block';
+        errorBox.textContent = 'Network error. Please check your connection.';
+        errorBox.style.display = 'block';
       };
 
       xhr.send(
